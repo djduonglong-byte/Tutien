@@ -29,7 +29,8 @@
 <meta name="theme-color" content="#070b14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Grow Castle: Tu Tiên Vô Hạn</title>
+<link rel="manifest" href="./manifest.json">
+<title>Tu Tiên Thủ Tháp v3.0</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -57,28 +58,26 @@
     background: #0f172a;
     border: 1px solid #1e293b;
     border-radius: 10px;
-    padding: 6px 10px;
+    padding: 6px 8px;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .title {
     font-weight: 800;
     font-size: 13px;
     color: #fde047;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
   }
   .badge-lv {
     background: #1e293b;
     border: 1px solid #334155;
     color: #4ade80;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 999px;
     cursor: pointer;
+    white-space: nowrap;
   }
   .badge-lv.has-pts {
     background: #14532d;
@@ -90,40 +89,46 @@
     0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
     50% { box-shadow: 0 0 0 5px rgba(74, 222, 128, 0); }
   }
-  .toolbar { display: flex; gap: 5px; align-items: center; }
+  .toolbar { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
   .mini-btn {
     background: #1e293b;
     color: #cbd5e1;
     border: 1px solid #334155;
     border-radius: 7px;
-    padding: 4px 8px;
+    padding: 4px 7px;
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }
   .mini-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .mini-btn.install { background: #15803d; color: #dcfce7; border-color: #4ade80; }
   .mini-btn.danger { background: #3f151b; color: #fca5a5; border-color: #7f1d1d; }
 
   .res-strip {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  @media (max-width: 520px) {
+    .res-strip { grid-template-columns: repeat(3, 1fr); }
   }
   .res-pill {
     background: #0f172a;
     border: 1px solid #1e293b;
-    border-radius: 9px;
-    padding: 5px 8px;
+    border-radius: 8px;
+    padding: 4px 7px;
     overflow: hidden;
   }
-  .res-label { font-size: 10px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .res-val { font-size: 12px; font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-label { font-size: 9px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-val { font-size: 11px; font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-amber { color: #fcd34d; }
   .c-yellow { color: #facc15; }
   .c-sky { color: #38bdf8; }
   .c-purple { color: #d8b4fe; }
   .c-emerald { color: #34d399; }
   .c-rose { color: #fda4af; }
+  .c-teal { color: #2dd4bf; }
 
   .stage {
     position: relative;
@@ -133,10 +138,20 @@
     border: 1px solid #1e293b;
     background: #080d1a;
   }
-  canvas {
-    width: 100%;
-    height: auto;
-    display: block;
+  canvas { width: 100%; height: auto; display: block; }
+  .buff-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .buff-tag {
+    background: #1e293b;
+    border: 1px solid #38bdf8;
+    color: #e0f2fe;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
   }
 
   .skill-dock {
@@ -149,7 +164,7 @@
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
-    padding: 5px 4px;
+    padding: 5px 3px;
     text-align: center;
     cursor: pointer;
     color: #e2e8f0;
@@ -158,17 +173,12 @@
   .sk-chip:disabled { opacity: 0.42; cursor: default; }
   .sk-chip .sk-short { font-size: 10px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sk-chip .sk-cd { font-size: 9px; color: #94a3b8; margin-top: 1px; }
-  .sk-chip .sk-bar {
-    position: absolute;
-    left: 0; bottom: 0; height: 2px;
-    background: #38bdf8;
-    transition: width 0.15s;
-  }
+  .sk-chip .sk-bar { position: absolute; left: 0; bottom: 0; height: 2px; transition: width 0.15s; }
 
   .nav-tabs {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
     background: #0f172a;
     border: 1px solid #1e293b;
     border-radius: 10px;
@@ -179,8 +189,8 @@
     color: #94a3b8;
     border: none;
     border-radius: 7px;
-    padding: 8px 4px;
-    font-size: 12px;
+    padding: 7px 2px;
+    font-size: 11px;
     font-weight: 800;
     cursor: pointer;
     position: relative;
@@ -191,7 +201,7 @@
     width: 6px; height: 6px;
     background: #4ade80;
     border-radius: 50%;
-    margin-left: 4px;
+    margin-left: 3px;
     vertical-align: middle;
   }
 
@@ -255,11 +265,7 @@
   .u-cost { font-size: 12px; font-weight: 800; color: #facc15; }
   .u-act { font-size: 10px; color: #64748b; margin-top: 2px; }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 7px;
-  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
   @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
   .card {
     background: #060a13;
@@ -272,6 +278,7 @@
     gap: 8px;
   }
   .card.bt-card { background: #1e1036; border-color: #7e22ce; }
+  .card.quest-ready { border-color: #4ade80; background: #0a2216; }
   .card-info { min-width: 0; }
   .card-title { font-size: 12px; font-weight: 800; }
   .card-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
@@ -289,6 +296,7 @@
   .act-btn.primary { background: #0284c7; border-color: #38bdf8; }
   .act-btn.purple { background: #7e22ce; border-color: #c084fc; }
   .act-btn.gold { background: #a16207; border-color: #facc15; }
+  .act-btn.green { background: #15803d; border-color: #4ade80; }
   .act-btn:disabled { opacity: 0.4; cursor: default; }
 
   .stat-row {
@@ -310,18 +318,12 @@
     padding: 8px 10px;
     margin-bottom: 8px;
   }
-  .xp-track {
-    height: 7px;
-    background: #1e293b;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 5px;
-  }
+  .xp-track { height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 5px; }
   .xp-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); }
 
   .modal-bg {
     position: fixed; inset: 0;
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(0, 0, 0, 0.74);
     display: none;
     align-items: center;
     justify-content: center;
@@ -331,7 +333,7 @@
   .modal-bg.open { display: flex; }
   .modal {
     width: 100%;
-    max-width: 380px;
+    max-width: 390px;
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 12px;
@@ -353,14 +355,15 @@
       <button id="badgeLv" class="badge-lv">Lv.1</button>
     </div>
     <div class="toolbar">
+      <button id="btnInstallTop" class="mini-btn install" style="display:none">Cài App</button>
       <button id="btnSpeed" class="mini-btn">1×</button>
-      <button id="btnAutoSkill" class="mini-btn active">Auto Skill</button>
+      <button id="btnAutoSkill" class="mini-btn active">Auto</button>
     </div>
   </div>
 
   <div class="res-strip">
     <div class="res-pill">
-      <div class="res-label">Đợt / Cao nhất</div>
+      <div class="res-label">Đợt / Max</div>
       <div id="stWave" class="res-val c-amber">1 / 1</div>
     </div>
     <div class="res-pill">
@@ -372,6 +375,10 @@
       <div id="stQi" class="res-val c-sky">0 / 250</div>
     </div>
     <div class="res-pill">
+      <div class="res-label">Tiên Ngọc</div>
+      <div id="stJade" class="res-val c-teal">0</div>
+    </div>
+    <div class="res-pill">
       <div class="res-label">Cảnh Giới</div>
       <div id="stRealm" class="res-val c-purple">Phàm Nhân</div>
     </div>
@@ -381,13 +388,15 @@
     <canvas id="gameCanvas" width="960" height="540"></canvas>
   </div>
 
+  <div id="buffBar" class="buff-bar"></div>
   <div id="skillDock" class="skill-dock"></div>
 
   <div class="nav-tabs">
     <button class="nav-btn active" data-nav="army">Đội Hình</button>
     <button class="nav-btn" data-nav="cultivate">Tu Luyện</button>
+    <button class="nav-btn" data-nav="alchemy">Kỳ Bảo</button>
     <button class="nav-btn" data-nav="stats">Tiềm Năng<span id="dotPts" class="nav-dot" style="display:none"></span></button>
-    <button class="nav-btn" data-nav="skills">Pháp Thuật</button>
+    <button class="nav-btn" data-nav="quests">Nhiệm Vụ<span id="dotQuest" class="nav-dot" style="display:none"></span></button>
   </div>
 
   <div id="mainPanel" class="panel"></div>
@@ -395,8 +404,9 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal">
-    <h3>☰ Cài đặt & Cập nhật <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v2.1)</span></h3>
-    <p>Cập nhật trực tiếp bằng cách chọn file <strong>.html</strong> mới tải về — không cần tải lại lên GitHub. Dữ liệu chơi và ảnh Sprite vẫn được giữ nguyên.</p>
+    <h3>☰ Cài đặt & Cập nhật <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v3.0)</span></h3>
+    <p>Cài đặt game thành App ngoài màn hình chính hoặc cập nhật trực tiếp bằng file <strong>.html</strong> mới mà không cần qua GitHub.</p>
+    <button id="btnInstallModal" class="act-btn green">Cài đặt App ra màn hình chính</button>
     <button id="btnDirectUpdate" class="act-btn gold">Cập nhật trực tiếp (Chọn file .html)</button>
     <button id="btnRevertUpdate" class="act-btn" style="display:none">Khôi phục bản gốc trên web</button>
     <hr style="border:none;border-top:1px solid #1e293b;margin:2px 0">
@@ -410,8 +420,43 @@
   </div>
 </div>
 
+<div id="offlineModal" class="modal-bg">
+  <div class="modal">
+    <h3>Thu Hoạch Treo Máy</h3>
+    <p id="offlineDesc"></p>
+    <button id="btnClaimOffline" class="act-btn gold">Nhận Toàn Bộ</button>
+  </div>
+</div>
+
 <script>
 (() => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.getElementById('btnInstallTop').style.display = 'inline-block';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    document.getElementById('btnInstallTop').style.display = 'none';
+  });
+
+  async function triggerInstallApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallTop').style.display = 'none';
+      return;
+    }
+    alert('Để cài thành App: hãy đảm bảo đã tải đủ 3 file (index.html, manifest.json, sw.js) lên GitHub Pages, sau đó bấm 3 chấm trên Chrome → Thêm vào màn hình chính → Cài đặt.');
+  }
+
   const CANVAS_W = 960;
   const CANVAS_H = 540;
   const GROUND_Y = 470;
@@ -478,6 +523,28 @@
     { key: 'luk', name: 'Cơ Duyên', color: '#c084fc', desc: '+10% Linh Thạch rơi & +0.5% Bạo Kích' }
   ];
 
+  const RELIC_DEFS = [
+    { key: 'bell', name: 'Đông Hoàng Chung', color: '#facc15', desc: '+25% Sát thương toàn đội mỗi cấp (vĩnh viễn)', baseCost: 5 },
+    { key: 'mirror', name: 'Côn Lôn Kính', color: '#38bdf8', desc: '+20% Linh Thạch & Linh Khí mỗi cấp (vĩnh viễn)', baseCost: 5 },
+    { key: 'cauldron', name: 'Thần Nông Đỉnh', color: '#4ade80', desc: '+20% XP & +15% Máu Tháp mỗi cấp (vĩnh viễn)', baseCost: 6 },
+    { key: 'orb', name: 'Hỗn Độn Châu', color: '#c084fc', desc: '+5% Tốc độ đánh & -3% Hồi chiêu kỹ năng', baseCost: 8 }
+  ];
+
+  const PILL_DEFS = [
+    { id: 'qiPill', name: 'Tụ Khí Đan', color: '#38bdf8', desc: '×3 tốc độ tụ Linh Khí trong 60 giây', costJade: 2, duration: 60 },
+    { id: 'furyPill', name: 'Cuồng Bạo Đan', color: '#f87171', desc: '×2.5 Sát thương & +25% Bạo Kích trong 60 giây', costJade: 3, duration: 60 },
+    { id: 'goldPill', name: 'Tài Lộc Đan', color: '#facc15', desc: '×3 Linh Thạch rơi từ quái trong 60 giây', costJade: 2, duration: 60 },
+    { id: 'btPill', name: 'Trúc Cơ Đan', color: '#c084fc', desc: '+20% tỉ lệ Đột Phá cho lần tiếp theo (tối đa +40%)', costJade: 4, duration: 0 }
+  ];
+
+  const QUEST_DEFS = [
+    { key: 'wave', name: 'Vượt Ải', base: 5, step: 5, getVal: () => save.bestWave, rewardJade: 3, rewardPts: 1 },
+    { key: 'kills', name: 'Trảm Yêu', base: 50, step: 75, getVal: () => save.totalKills, rewardJade: 2, rewardPts: 1 },
+    { key: 'castle', name: 'Xây Tháp', base: 5, step: 5, getVal: () => save.castleLevel, rewardJade: 3, rewardPts: 1 },
+    { key: 'realm', name: 'Đột Phá', base: 1, step: 1, getVal: () => save.realm, rewardJade: 5, rewardPts: 2 },
+    { key: 'level', name: 'Tu Luyện Cấp', base: 5, step: 5, getVal: () => save.level, rewardJade: 3, rewardPts: 2 }
+  ];
+
   const SPRITE_ATLAS = {
     tower_1: { x: 0.025, y: 0.140, w: 0.092, h: 0.215 },
     tower_2: { x: 0.120, y: 0.140, w: 0.092, h: 0.215 },
@@ -535,6 +602,7 @@
   let hasCustomSprites = false;
   let activeNav = 'army';
   let armyFilter = 'all';
+  let alchemyTab = 'relics';
   let buyMult = 1;
   let gameSpeed = 1;
   let autoSkill = true;
@@ -550,10 +618,7 @@
   }
 
   async function saveSpriteBlob(dataUrl) {
-    try {
-      const db = await openSpriteDb();
-      db.transaction('assets', 'readwrite').objectStore('assets').put(dataUrl, 'sheet');
-    } catch {}
+    try { (await openSpriteDb()).transaction('assets', 'readwrite').objectStore('assets').put(dataUrl, 'sheet'); } catch {}
   }
 
   async function loadSpriteBlob() {
@@ -568,10 +633,7 @@
   }
 
   async function clearSpriteBlob() {
-    try {
-      const db = await openSpriteDb();
-      db.transaction('assets', 'readwrite').objectStore('assets').delete('sheet');
-    } catch {}
+    try { (await openSpriteDb()).transaction('assets', 'readwrite').objectStore('assets').delete('sheet'); } catch {}
   }
 
   function extractTransparentSprite(img, rect) {
@@ -581,20 +643,13 @@
     const sh = Math.max(8, Math.floor(rect.h * img.naturalHeight));
 
     const off = document.createElement('canvas');
-    off.width = sw;
-    off.height = sh;
+    off.width = sw; off.height = sh;
     const octx = off.getContext('2d', { willReadFrequently: true });
     octx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
 
     const imgData = octx.getImageData(0, 0, sw, sh);
     const d = imgData.data;
-
-    const corners = [
-      0,
-      (sw - 1) * 4,
-      ((sh - 1) * sw) * 4,
-      ((sh - 1) * sw + (sw - 1)) * 4
-    ];
+    const corners = [0, (sw - 1) * 4, ((sh - 1) * sw) * 4, ((sh - 1) * sw + (sw - 1)) * 4];
     let bgR = 0, bgG = 0, bgB = 0;
     for (const c of corners) { bgR += d[c]; bgG += d[c + 1]; bgB += d[c + 2]; }
     bgR /= 4; bgG /= 4; bgB /= 4;
@@ -606,19 +661,14 @@
     function isBgPixel(idx) {
       const p = idx * 4;
       const r = d[p], g = d[p + 1], b = d[p + 2];
-      const maxC = Math.max(r, g, b);
-      const minC = Math.min(r, g, b);
+      const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
       const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
       return (dist < 82 && maxC < 102 && (maxC - minC) < 46) || (dist < 48);
     }
 
     function pushIfBg(x, y) {
       const idx = y * sw + x;
-      if (visited[idx]) return;
-      if (isBgPixel(idx)) {
-        visited[idx] = 1;
-        queue[tail++] = idx;
-      }
+      if (!visited[idx] && isBgPixel(idx)) { visited[idx] = 1; queue[tail++] = idx; }
     }
 
     for (let x = 0; x < sw; x++) { pushIfBg(x, 0); pushIfBg(x, sh - 1); }
@@ -627,48 +677,27 @@
     while (head < tail) {
       const idx = queue[head++];
       d[idx * 4 + 3] = 0;
-      const x = idx % sw;
-      const y = (idx - x) / sw;
+      const x = idx % sw, y = (idx - x) / sw;
       if (x > 0) pushIfBg(x - 1, y);
       if (x < sw - 1) pushIfBg(x + 1, y);
       if (y > 0) pushIfBg(x, y - 1);
       if (y < sh - 1) pushIfBg(x, y + 1);
     }
 
-    for (let y = 1; y < sh - 1; y++) {
-      for (let x = 1; x < sw - 1; x++) {
-        const idx = y * sw + x;
-        if (visited[idx]) continue;
-        if (visited[idx - 1] || visited[idx + 1] || visited[idx - sw] || visited[idx + sw]) {
-          const p = idx * 4;
-          const dist = Math.abs(d[p] - bgR) + Math.abs(d[p + 1] - bgG) + Math.abs(d[p + 2] - bgB);
-          if (dist < 110 && Math.max(d[p], d[p + 1], d[p + 2]) < 115) {
-            d[p + 3] = Math.min(d[p + 3], 70);
-          }
-        }
-      }
-    }
-
     octx.putImageData(imgData, 0, 0);
-
     let minX = sw, minY = sh, maxX = 0, maxY = 0;
     for (let y = 0; y < sh; y++) {
       for (let x = 0; x < sw; x++) {
         if (d[(y * sw + x) * 4 + 3] > 25) {
-          if (x < minX) minX = x;
-          if (y < minY) minY = y;
-          if (x > maxX) maxX = x;
-          if (y > maxY) maxY = y;
+          if (x < minX) minX = x; if (y < minY) minY = y;
+          if (x > maxX) maxX = x; if (y > maxY) maxY = y;
         }
       }
     }
     if (maxX <= minX || maxY <= minY) return off;
-
-    const tw = maxX - minX + 1;
-    const th = maxY - minY + 1;
+    const tw = maxX - minX + 1, th = maxY - minY + 1;
     const trimmed = document.createElement('canvas');
-    trimmed.width = tw;
-    trimmed.height = th;
+    trimmed.width = tw; trimmed.height = th;
     trimmed.getContext('2d').drawImage(off, minX, minY, tw, th, 0, 0, tw, th);
     return trimmed;
   }
@@ -678,9 +707,7 @@
     const img = new Image();
     img.onload = () => {
       const nextCache = {};
-      for (const [key, rect] of Object.entries(SPRITE_ATLAS)) {
-        nextCache[key] = extractTransparentSprite(img, rect);
-      }
+      for (const [key, rect] of Object.entries(SPRITE_ATLAS)) nextCache[key] = extractTransparentSprite(img, rect);
       spriteCache = nextCache;
       hasCustomSprites = true;
       document.getElementById('btnClearSprite').style.display = 'block';
@@ -690,12 +717,16 @@
 
   function defaultSave() {
     return {
-      gold: 0, qi: 0, realm: 0, wave: 1, bestWave: 1,
+      gold: 0, qi: 0, jade: 5, realm: 0, wave: 1, bestWave: 1,
       castleLevel: 1, weaponLevel: 0,
       heroes: { de_tu_cung_thu: 1 },
       totalKills: 0, critLevel: 0, karma: 0,
       xp: 0, level: 1, statPoints: 0,
-      stats: { str: 0, int: 0, agi: 0, vit: 0, luk: 0 }
+      stats: { str: 0, int: 0, agi: 0, vit: 0, luk: 0 },
+      relics: { bell: 0, mirror: 0, cauldron: 0, orb: 0 },
+      quests: { wave: 0, kills: 0, castle: 0, realm: 0, level: 0 },
+      btBonus: 0,
+      lastSavedAt: Date.now()
     };
   }
 
@@ -707,9 +738,12 @@
       const heroes = (r.heroes && typeof r.heroes === 'object') ? r.heroes : { de_tu_cung_thu: 1 };
       if (Object.values(heroes).every((v) => !v)) heroes.de_tu_cung_thu = 1;
       const st = (r.stats && typeof r.stats === 'object') ? r.stats : {};
+      const rl = (r.relics && typeof r.relics === 'object') ? r.relics : {};
+      const qs = (r.quests && typeof r.quests === 'object') ? r.quests : {};
       return {
         gold: Number(r.gold) || 0,
         qi: Number(r.qi) || 0,
+        jade: Number(r.jade ?? 5) || 0,
         realm: Number(r.realm) || 0,
         wave: Math.max(1, Number(r.wave) || 1),
         bestWave: Math.max(1, Number(r.bestWave) || 1),
@@ -728,19 +762,38 @@
           agi: Math.max(0, Number(st.agi) || 0),
           vit: Math.max(0, Number(st.vit) || 0),
           luk: Math.max(0, Number(st.luk) || 0)
-        }
+        },
+        relics: {
+          bell: Math.max(0, Number(rl.bell) || 0),
+          mirror: Math.max(0, Number(rl.mirror) || 0),
+          cauldron: Math.max(0, Number(rl.cauldron) || 0),
+          orb: Math.max(0, Number(rl.orb) || 0)
+        },
+        quests: {
+          wave: Math.max(0, Number(qs.wave) || 0),
+          kills: Math.max(0, Number(qs.kills) || 0),
+          castle: Math.max(0, Number(qs.castle) || 0),
+          realm: Math.max(0, Number(qs.realm) || 0),
+          level: Math.max(0, Number(qs.level) || 0)
+        },
+        btBonus: Math.min(0.4, Math.max(0, Number(r.btBonus) || 0)),
+        lastSavedAt: Number(r.lastSavedAt) || Date.now()
       };
     } catch { return defaultSave(); }
   }
 
   function persistLocalSave() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+    try {
+      save.lastSavedAt = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch {}
   }
 
   let save = loadLocalSave();
 
   const rt = {
     monsters: [], projectiles: [], texts: [], particles: [], skillFx: [],
+    buffs: { qiPill: 0, furyPill: 0, goldPill: 0 },
     spawnQueue: 0, spawnTimer: 0, bossWave: false, waveDelay: 0.7,
     castleDown: 0, castleHp: 120, castleShield: 0, nextId: 1, time: 0,
     heroCooldowns: {}, skillCooldowns: {}, realmFlash: 0, breakthroughMsg: null, levelUpMsg: null
@@ -769,56 +822,48 @@
     const baseTier = TOWER_TIERS[Math.min(9, evoStage - 1)];
     const transcend = Math.max(0, evoStage - 10);
     const name = transcend > 0 ? `${baseTier.name} ★+${transcend}` : baseTier.name;
-    const nextEvoLv = evoStage * 5 + 1;
-    const evoMult = Math.pow(1.45, evoStage - 1);
-    return { ...baseTier, evoStage, transcend, name, nextEvoLv, evoMult };
+    return { ...baseTier, evoStage, transcend, name, nextEvoLv: evoStage * 5 + 1, evoMult: Math.pow(1.45, evoStage - 1) };
   }
 
-  function unitEvoStars(level) {
-    return Math.floor(level / 25);
-  }
+  function unitEvoStars(level) { return Math.floor(level / 25); }
+  function relicDmgMult() { return 1 + (save.relics.bell || 0) * 0.25; }
+  function relicResMult() { return 1 + (save.relics.mirror || 0) * 0.20; }
+  function relicXpMult() { return 1 + (save.relics.cauldron || 0) * 0.20; }
+  function relicHpMult() { return 1 + (save.relics.cauldron || 0) * 0.15; }
+  function relicSpdMult() { return 1 + (save.relics.orb || 0) * 0.05; }
+  function relicCost(def, lv) { return Math.round(def.baseCost * Math.pow(1.6, lv)); }
 
   function strMult() { return 1 + save.stats.str * 0.08; }
   function intMult() { return 1 + save.stats.int * 0.12; }
-  function agiSpeedMult() { return 1 + save.stats.agi * 0.025; }
-  function vitMult() { return 1 + save.stats.vit * 0.15; }
-  function lukGoldMult() { return 1 + save.stats.luk * 0.10; }
+  function agiSpeedMult() { return (1 + save.stats.agi * 0.025) * relicSpdMult(); }
+  function vitMult() { return (1 + save.stats.vit * 0.15) * relicHpMult(); }
+  function lukGoldMult() { return (1 + save.stats.luk * 0.10) * relicResMult() * (rt.buffs.goldPill > 0 ? 3 : 1); }
 
   function karmaGain(realm) { return Math.max(1, Math.floor(Math.pow(realm / REBIRTH_REALM_REQ, 1.6))); }
-  function critChance() { return Math.min(85, save.critLevel * 2 + save.stats.luk * 0.5); }
+  function critChance() { return Math.min(95, save.critLevel * 2 + save.stats.luk * 0.5 + (rt.buffs.furyPill > 0 ? 25 : 0)); }
   function critCost(level) { return 5000 * Math.pow(2.2, level); }
   function xpForLevel(level) { return Math.floor(25 * Math.pow(1.38, level - 1)); }
   function playerLevelDamageMult(level) { return 1 + (level - 1) * 0.05; }
-  function xpFromKill(wave, isBoss) { return Math.max(1, Math.round((1.5 + wave * 0.5) * (isBoss ? 22 : 1) * intMult())); }
+  function xpFromKill(wave, isBoss) { return Math.max(1, Math.round((1.5 + wave * 0.5) * (isBoss ? 22 : 1) * intMult() * relicXpMult())); }
   function castleMaxHp(level) { return 120 * Math.pow(1.38, level - 1) * towerEvoInfo(level).evoMult * vitMult(); }
   function castleUpgradeCost(level) { return 250 * Math.pow(1.65, level - 1); }
   function weaponCost(level) { return 300 * Math.pow(2.4, level); }
   function qiReq(realm) { return 250 * Math.pow(3.8, realm) + 120 * realm * (realm + 1); }
-  function breakthroughChance(realm) { return Math.max(0.15, 0.95 - realm * 0.04); }
-  function qiPerSecond() { return 0.8 * Math.pow(1.95, save.realm) * (1 + save.wave * 0.06) * intMult(); }
+  function breakthroughChance(realm) { return Math.min(0.99, Math.max(0.15, 0.95 - realm * 0.04) + (save.btBonus || 0)); }
+  function qiPerSecond() { return 0.8 * Math.pow(1.95, save.realm) * (1 + save.wave * 0.06) * intMult() * relicResMult() * (rt.buffs.qiPill > 0 ? 3 : 1); }
 
-  function heroCostSingle(def, level) {
-    return level === 0 ? def.baseCost : def.baseCost * Math.pow(1.24, level);
-  }
-
+  function heroCostSingle(def, level) { return level === 0 ? def.baseCost : def.baseCost * Math.pow(1.24, level); }
   function heroCostBulk(def, level, count) {
-    let total = 0;
-    let lv = level;
-    for (let i = 0; i < count; i++) {
-      total += heroCostSingle(def, lv);
-      lv++;
-    }
+    let total = 0, lv = level;
+    for (let i = 0; i < count; i++) { total += heroCostSingle(def, lv); lv++; }
     return total;
   }
-
   function maxAffordableHero(def, level, gold) {
     let count = 0, total = 0, lv = level;
     while (count < 100) {
       const c = heroCostSingle(def, lv);
       if (total + c > gold) break;
-      total += c;
-      lv++;
-      count++;
+      total += c; lv++; count++;
     }
     return { count, total };
   }
@@ -830,9 +875,10 @@
     const realmMult = Math.pow(2.25, save.realm);
     const weaponMult = Math.pow(1.55, save.weaponLevel);
     const karma = Math.pow(1.25, save.karma);
+    const fury = rt.buffs.furyPill > 0 ? 2.5 : 1;
     let aura = 1;
     if (def.ability !== 'aura') aura = 1 + (save.heroes['cam_su'] || 0) * 0.02;
-    return def.baseDmg * mult * evoMult * towerMult * realmMult * weaponMult * karma * playerLevelDamageMult(save.level) * strMult() * aura;
+    return def.baseDmg * mult * evoMult * towerMult * realmMult * weaponMult * karma * playerLevelDamageMult(save.level) * strMult() * relicDmgMult() * fury * aura;
   }
 
   function bestHeroDmg() {
@@ -848,7 +894,7 @@
     return {
       hp: 34 * Math.pow(1.18, wave - 1) + 12 * wave,
       gold: (10 * Math.pow(1.11, wave - 1) + 4) * lukGoldMult(),
-      qi: (1.5 + wave * 0.7) * intMult(),
+      qi: (1.5 + wave * 0.7) * intMult() * relicResMult(),
       touch: 4.5 * Math.pow(1.11, wave - 1),
       speed: 28 + Math.min(32, wave * 0.35)
     };
@@ -887,11 +933,8 @@
     }
     if (rem > 0) rt.castleHp -= rem;
     if (rt.castleHp <= 0) {
-      rt.castleHp = 0;
-      rt.castleShield = 0;
-      rt.castleDown = 2.5;
-      rt.monsters.length = 0;
-      rt.projectiles.length = 0;
+      rt.castleHp = 0; rt.castleShield = 0; rt.castleDown = 2.5;
+      rt.monsters.length = 0; rt.projectiles.length = 0;
       return true;
     }
     return false;
@@ -922,10 +965,8 @@
   }
 
   function restartWave() {
-    rt.castleDown = 0;
-    rt.spawnQueue = 0;
-    rt.monsters.length = 0;
-    rt.projectiles.length = 0;
+    rt.castleDown = 0; rt.spawnQueue = 0;
+    rt.monsters.length = 0; rt.projectiles.length = 0;
     syncCastleHp();
     startWave();
   }
@@ -975,7 +1016,7 @@
 
   function skillCdrMult() {
     const cdrLv = save.heroes['tien_nhan_truong_lao'] || 0;
-    return Math.max(0.35, 1 - cdrLv * 0.01 - save.stats.agi * 0.005);
+    return Math.max(0.3, 1 - cdrLv * 0.01 - save.stats.agi * 0.005 - (save.relics.orb || 0) * 0.03);
   }
 
   function castSkill(id) {
@@ -1004,10 +1045,7 @@
       rt.castleShield = Math.min(maxHp, rt.castleShield + maxHp * 0.6);
       spawnParticles(WALL_X - 40, GROUND_Y - 110, '#facc15', 30);
     } else if (id === 'linh_phu_chan_thien') {
-      for (const m of [...rt.monsters]) {
-        m.stun = Math.max(m.stun, 4);
-        applyDamage(m, best * 16, false);
-      }
+      for (const m of [...rt.monsters]) { m.stun = Math.max(m.stun, 4); applyDamage(m, best * 16, false); }
       spawnParticles(CANVAS_W / 2 + 80, GROUND_Y - 100, '#fde047', 38);
     }
     rt.texts.push({ x: CANVAS_W / 2 + 60, y: 165, value: sk.name, life: 1.4, color: sk.color, big: true });
@@ -1022,13 +1060,10 @@
     const y = GROUND_Y - 58 - row * 46;
     const dmg = heroDamage(def, level);
     const maxHp = castleMaxHp(save.castleLevel);
-    if (def.ability === 'slow') {
-      for (const m of rt.monsters) m.slow = Math.max(m.slow, 2.2);
-    } else if (def.ability === 'heal') {
-      rt.castleHp = Math.min(maxHp, rt.castleHp + maxHp * 0.03);
-    } else if (def.ability === 'shield') {
-      rt.castleShield = Math.min(maxHp * 0.6, rt.castleShield + maxHp * 0.04);
-    }
+    if (def.ability === 'slow') for (const m of rt.monsters) m.slow = Math.max(m.slow, 2.2);
+    else if (def.ability === 'heal') rt.castleHp = Math.min(maxHp, rt.castleHp + maxHp * 0.03);
+    else if (def.ability === 'shield') rt.castleShield = Math.min(maxHp * 0.6, rt.castleShield + maxHp * 0.04);
+
     if (def.ability === 'aoe') {
       for (const m of rt.monsters) if (Math.abs(m.x - target.x) <= 95) applyDamage(m, dmg * 0.78, false);
     } else {
@@ -1063,11 +1098,15 @@
     return false;
   }
 
-  function tick(dt) {
+  function tick(dt, rawDt) {
     rt.time += dt;
-    if (rt.realmFlash > 0) rt.realmFlash = Math.max(0, rt.realmFlash - dt);
-    if (rt.breakthroughMsg) { rt.breakthroughMsg.life -= dt; if (rt.breakthroughMsg.life <= 0) rt.breakthroughMsg = null; }
-    if (rt.levelUpMsg) { rt.levelUpMsg.life -= dt; if (rt.levelUpMsg.life <= 0) rt.levelUpMsg = null; }
+    if (rt.realmFlash > 0) rt.realmFlash = Math.max(0, rt.realmFlash - rawDt);
+    if (rt.breakthroughMsg) { rt.breakthroughMsg.life -= rawDt; if (rt.breakthroughMsg.life <= 0) rt.breakthroughMsg = null; }
+    if (rt.levelUpMsg) { rt.levelUpMsg.life -= rawDt; if (rt.levelUpMsg.life <= 0) rt.levelUpMsg = null; }
+
+    for (const k of Object.keys(rt.buffs)) {
+      if (rt.buffs[k] > 0) rt.buffs[k] = Math.max(0, rt.buffs[k] - rawDt);
+    }
 
     if (autoUpgradeTower) {
       const cCost = castleUpgradeCost(save.castleLevel);
@@ -1095,11 +1134,16 @@
       if (rt.spawnTimer <= 0) {
         const bonus = Math.max(15, monsterStats(save.wave).gold * 7);
         save.gold += bonus;
-        rt.texts.push({ x: CANVAS_W / 2 + 60, y: 130, value: `Qua ải! +${fmt(bonus)} linh thạch`, life: 2, color: '#fcd34d', big: true });
+        if (rt.bossWave) {
+          const jadeDrop = 2 + Math.floor(save.wave / 20);
+          save.jade += jadeDrop;
+          rt.texts.push({ x: CANVAS_W / 2 + 60, y: 155, value: `+${jadeDrop} Tiên Ngọc`, life: 2.2, color: '#2dd4bf', big: true });
+        }
+        rt.texts.push({ x: CANVAS_W / 2 + 60, y: 125, value: `Qua ải! +${fmt(bonus)} linh thạch`, life: 2, color: '#fcd34d', big: true });
         save.wave += 1;
         if (save.wave > save.bestWave) save.bestWave = save.wave;
-        rt.waveDelay = 1.0;
-        rt.spawnTimer = 0.45;
+        rt.waveDelay = 0.9;
+        rt.spawnTimer = 0.4;
       } else {
         rt.spawnTimer -= dt;
       }
@@ -1192,8 +1236,7 @@
     for (let i = rt.projectiles.length - 1; i >= 0; i--) {
       const p = rt.projectiles[i];
       if (p.enemy) {
-        const dx = WALL_X - 30 - p.x;
-        const dy = GROUND_Y - 70 - p.y;
+        const dx = WALL_X - 30 - p.x, dy = GROUND_Y - 70 - p.y;
         const dist = Math.hypot(dx, dy);
         if (dist < p.speed * dt + 8) {
           spawnParticles(p.x, p.y, '#a78bfa', 8);
@@ -1207,8 +1250,7 @@
       }
       const target = rt.monsters.find((m) => m.id === p.targetId);
       if (target) { p.tx = target.x; p.ty = target.y; }
-      const dx = p.tx - p.x;
-      const dy = p.ty - p.y;
+      const dx = p.tx - p.x, dy = p.ty - p.y;
       const dist = Math.hypot(dx, dy);
       if (dist < p.speed * dt + 6 || (!target && dist < 12)) {
         if (target) { target.flash = Math.max(target.flash, 0.6); spawnParticles(p.tx, p.ty, p.color, 4); }
@@ -1222,9 +1264,7 @@
     for (let i = rt.particles.length - 1; i >= 0; i--) {
       const pt = rt.particles[i];
       pt.life -= dt;
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.vy += 160 * dt;
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 160 * dt;
       if (pt.life <= 0) rt.particles.splice(i, 1);
     }
 
@@ -1242,100 +1282,60 @@
     const sp = spriteCache[spriteId];
     if (!sp) return false;
     const scale = Math.min(maxW / sp.width, maxH / sp.height);
-    const w = sp.width * scale;
-    const h = sp.height * scale;
-    const ox = dx + (maxW - w) / 2;
-    const oy = dy + (maxH - h);
-    ctx.drawImage(sp, ox, oy, w, h);
+    const w = sp.width * scale, h = sp.height * scale;
+    ctx.drawImage(sp, dx + (maxW - w) / 2, dy + (maxH - h), w, h);
     return true;
   }
 
   function drawProceduralTower(ctx, tierObj, x, y, w, h) {
-    const cx = x + w / 2;
-    const base = y + h;
+    const cx = x + w / 2, base = y + h;
     const floors = Math.min(5, 2 + Math.floor(tierObj.tier / 2));
     ctx.save();
-
     if (tierObj.evoStage >= 6) {
       ctx.fillStyle = tierObj.glow + '22';
-      ctx.beginPath();
-      ctx.arc(cx, base - h * 0.52, w * 0.64, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, base - h * 0.52, w * 0.64, 0, Math.PI * 2); ctx.fill();
     }
-
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(cx - w * 0.42, base - 22, w * 0.84, 22);
-
     const floorH = (h - 52) / floors;
     for (let i = 0; i < floors; i++) {
       const ratio = 1 - i * 0.13;
-      const fw = w * 0.72 * ratio;
-      const fy = base - 22 - (i + 1) * floorH;
+      const fw = w * 0.72 * ratio, fy = base - 22 - (i + 1) * floorH;
       ctx.fillStyle = tierObj.main;
       ctx.fillRect(cx - fw / 2, fy + 8, fw, floorH - 6);
-      ctx.strokeStyle = tierObj.accent;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = tierObj.accent; ctx.lineWidth = 2;
       ctx.strokeRect(cx - fw / 2, fy + 8, fw, floorH - 6);
-
       ctx.fillStyle = tierObj.accent;
       ctx.beginPath();
-      ctx.moveTo(cx - fw * 0.68, fy + 10);
-      ctx.lineTo(cx, fy - 6);
-      ctx.lineTo(cx + fw * 0.68, fy + 10);
-      ctx.closePath();
-      ctx.fill();
-
+      ctx.moveTo(cx - fw * 0.68, fy + 10); ctx.lineTo(cx, fy - 6); ctx.lineTo(cx + fw * 0.68, fy + 10);
+      ctx.closePath(); ctx.fill();
       ctx.fillStyle = tierObj.glow;
       ctx.fillRect(cx - 5, fy + floorH * 0.42, 10, 12);
     }
-
     const topY = base - 22 - floors * floorH;
     ctx.fillStyle = tierObj.glow;
-    ctx.beginPath();
-    ctx.arc(cx, topY - 12, 8 + tierObj.tier * 0.4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, topY - 12, 8 + tierObj.tier * 0.4, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
   function drawProceduralUnit(ctx, def, x, y, size) {
-    const cx = x + size / 2;
-    const cy = y + size / 2;
+    const cx = x + size / 2, cy = y + size / 2;
     ctx.save();
     if (def.category === 'turret') {
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(cx - 12, cy + 4, 24, 10);
-      ctx.fillStyle = def.color;
-      ctx.fillRect(cx - 8, cy - 6, 22, 9);
-      ctx.beginPath();
-      ctx.arc(cx - 4, cy + 6, 6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = '#334155'; ctx.fillRect(cx - 12, cy + 4, 24, 10);
+      ctx.fillStyle = def.color; ctx.fillRect(cx - 8, cy - 6, 22, 9);
+      ctx.beginPath(); ctx.arc(cx - 4, cy + 6, 6, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.fillStyle = def.color;
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, cy + 14);
-      ctx.lineTo(cx, cy - 6);
-      ctx.lineTo(cx + 10, cy + 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath();
-      ctx.arc(cx, cy - 10, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(cx - 5, cy - 16, 10, 4);
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy + 14); ctx.lineTo(cx, cy - 6); ctx.lineTo(cx + 10, cy + 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(cx, cy - 10, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 5, cy - 16, 10, 4);
       if (def.category === 'archer') {
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx + 7, cy, 8, -Math.PI / 2, Math.PI / 2);
-        ctx.stroke();
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx + 7, cy, 8, -Math.PI / 2, Math.PI / 2); ctx.stroke();
       } else {
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx + 6, cy + 6);
-        ctx.lineTo(cx + 15, cy - 8);
-        ctx.stroke();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx + 6, cy + 6); ctx.lineTo(cx + 15, cy - 8); ctx.stroke();
       }
     }
     ctx.restore();
@@ -1345,99 +1345,60 @@
     if (drawCachedSprite(ctx, fx.id, fx.x - 42, fx.y - 42, 84, 84)) return;
     ctx.save();
     if (fx.id === 'van_kiem_quy_tong') {
-      ctx.strokeStyle = '#7dd3fc';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
       for (let i = 0; i < 8; i++) {
-        const sx = 280 + i * 85;
-        const sy = 80 + ((rt.time * 400 + i * 50) % 300);
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx - 12, sy + 42);
-        ctx.stroke();
+        const sx = 280 + i * 85, sy = 80 + ((rt.time * 400 + i * 50) % 300);
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 12, sy + 42); ctx.stroke();
       }
     } else if (fx.id === 'thien_loi_kiep') {
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(fx.x, 0);
-      ctx.lineTo(fx.x - 16, fx.y * 0.4);
-      ctx.lineTo(fx.x + 14, fx.y * 0.7);
-      ctx.lineTo(fx.x, fx.y);
-      ctx.stroke();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(fx.x, 0); ctx.lineTo(fx.x - 16, fx.y * 0.4); ctx.lineTo(fx.x + 14, fx.y * 0.7); ctx.lineTo(fx.x, fx.y); ctx.stroke();
     } else if (fx.id === 'hoa_phuong_lieu_nguyen') {
       ctx.fillStyle = 'rgba(251, 146, 60, 0.32)';
       ctx.fillRect(WALL_X, GROUND_Y - 120, CANVAS_W - WALL_X, 120);
     } else if (fx.id === 'thai_cuc_tran') {
-      ctx.strokeStyle = 'rgba(196, 181, 253, 0.55)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(CANVAS_W / 2 + 80, GROUND_Y - 140, 70, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.55)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(CANVAS_W / 2 + 80, GROUND_Y - 140, 70, 0, Math.PI * 2); ctx.stroke();
     } else if (fx.id === 'linh_phu_chan_thien') {
       ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
       ctx.fillRect(fx.x - 28, fx.y - 44, 56, 88);
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(fx.x - 28, fx.y - 44, 56, 88);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.strokeRect(fx.x - 28, fx.y - 44, 56, 88);
     }
     ctx.restore();
   }
 
   function render(ctx) {
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    sky.addColorStop(0, '#070b16');
-    sky.addColorStop(0.55, '#111b33');
-    sky.addColorStop(1, '#1e293b');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    sky.addColorStop(0, '#070b16'); sky.addColorStop(0.55, '#111b33'); sky.addColorStop(1, '#1e293b');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
     ctx.fillStyle = 'rgba(254, 240, 138, 0.12)';
-    ctx.beginPath();
-    ctx.arc(780, 96, 46, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(780, 96, 46, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(254, 249, 195, 0.8)';
-    ctx.beginPath();
-    ctx.arc(780, 96, 26, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(780, 96, 26, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y);
-    ctx.lineTo(180, 340);
-    ctx.lineTo(360, 410);
-    ctx.lineTo(540, 310);
-    ctx.lineTo(740, 390);
-    ctx.lineTo(960, 320);
-    ctx.lineTo(960, GROUND_Y);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(0, GROUND_Y); ctx.lineTo(180, 340); ctx.lineTo(360, 410); ctx.lineTo(540, 310);
+    ctx.lineTo(740, 390); ctx.lineTo(960, 320); ctx.lineTo(960, GROUND_Y); ctx.closePath(); ctx.fill();
 
-    ctx.fillStyle = '#0b1220';
-    ctx.fillRect(0, GROUND_Y, CANVAS_W, CANVAS_H - GROUND_Y);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(0, GROUND_Y, CANVAS_W, 4);
+    ctx.fillStyle = '#0b1220'; ctx.fillRect(0, GROUND_Y, CANVAS_W, CANVAS_H - GROUND_Y);
+    ctx.fillStyle = '#334155'; ctx.fillRect(0, GROUND_Y, CANVAS_W, 4);
 
     if (rt.skillFx.some((f) => f.id === 'thai_cuc_tran' && f.life > 0)) {
-      ctx.fillStyle = 'rgba(139, 92, 246, 0.13)';
-      ctx.fillRect(0, 0, CANVAS_W, GROUND_Y);
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.13)'; ctx.fillRect(0, 0, CANVAS_W, GROUND_Y);
     }
     if (rt.skillFx.some((f) => f.id === 'cuu_thien_huyen_bang' && f.life > 0)) {
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-      ctx.fillRect(0, 0, CANVAS_W, GROUND_Y);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)'; ctx.fillRect(0, 0, CANVAS_W, GROUND_Y);
     }
 
     const tierObj = towerEvoInfo(save.castleLevel);
-    const towerW = 175, towerH = 260;
-    const towerX = WALL_X - towerW + 10;
-    const towerY = GROUND_Y - towerH + 4;
-
-    if (tierObj.transcend > 0) {
+    const towerW = 175, towerH = 260, towerX = WALL_X - towerW + 10, towerY = GROUND_Y - towerH + 4;
+    if (tierObj.transcend > 0 || rt.buffs.furyPill > 0) {
       ctx.save();
-      const pulse = 0.25 + 0.12 * Math.sin(rt.time * 3);
-      ctx.fillStyle = `rgba(253, 224, 71, ${pulse})`;
-      ctx.beginPath();
-      ctx.arc(towerX + towerW / 2, towerY + towerH * 0.5, 115, 0, Math.PI * 2);
-      ctx.fill();
+      const pulse = 0.22 + 0.12 * Math.sin(rt.time * 3);
+      ctx.fillStyle = rt.buffs.furyPill > 0 ? `rgba(248, 113, 113, ${pulse})` : `rgba(253, 224, 71, ${pulse})`;
+      ctx.beginPath(); ctx.arc(towerX + towerW / 2, towerY + towerH * 0.5, 115, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -1447,47 +1408,33 @@
 
     if (rt.castleShield > 0) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(WALL_X - 75, GROUND_Y - 115, 118, -Math.PI * 0.6, Math.PI * 0.5);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(WALL_X - 75, GROUND_Y - 115, 118, -Math.PI * 0.6, Math.PI * 0.5); ctx.stroke();
       ctx.restore();
     }
 
     const maxHp = castleMaxHp(save.castleLevel);
     const hpRatio = Math.max(0, Math.min(1, rt.castleHp / maxHp));
     const barX = 20, barY = GROUND_Y + 14, barW = 200;
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(barX, barY, barW, 18);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(barX, barY, barW * hpRatio, 18);
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(barX, barY, barW, 18);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(barX, barY, barW * hpRatio, 18);
     if (rt.castleShield > 0) {
       ctx.fillStyle = 'rgba(250, 204, 21, 0.85)';
       ctx.fillRect(barX, barY, barW * Math.min(1, rt.castleShield / maxHp), 5);
     }
-    ctx.strokeStyle = '#64748b';
-    ctx.strokeRect(barX, barY, barW, 18);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#64748b'; ctx.strokeRect(barX, barY, barW, 18);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(`HP ${fmt(rt.castleHp)} / ${fmt(maxHp)}`, barX + barW / 2, barY + 13);
 
-    ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText(`${tierObj.name} (Lv.${save.castleLevel})`, 20, GROUND_Y + 50);
 
     HEROES.forEach((def, idx) => {
       const lv = save.heroes[def.id] || 0;
       if (lv <= 0) return;
-      const col = Math.floor(idx / HEROES_PER_ROW);
-      const row = idx % HEROES_PER_ROW;
-      const x = WALL_X - 160 + col * 36;
-      const y = GROUND_Y - 76 - row * 48;
-      if (!drawCachedSprite(ctx, def.spriteId, x, y, 42, 42)) {
-        drawProceduralUnit(ctx, def, x, y, 36);
-      }
+      const col = Math.floor(idx / HEROES_PER_ROW), row = idx % HEROES_PER_ROW;
+      const x = WALL_X - 160 + col * 36, y = GROUND_Y - 76 - row * 48;
+      if (!drawCachedSprite(ctx, def.spriteId, x, y, 42, 42)) drawProceduralUnit(ctx, def, x, y, 36);
     });
 
     for (const m of rt.monsters) {
@@ -1504,34 +1451,22 @@
       else if (m.slow > 0) color = '#67e8f9';
 
       ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(m.x - half, m.y - half, m.size, m.size, 9);
-      ctx.fill();
-
+      ctx.beginPath(); ctx.roundRect(m.x - half, m.y - half, m.size, m.size, 9); ctx.fill();
       ctx.fillStyle = '#0f172a';
-      ctx.fillRect(m.x - half + 6, m.y - 6, 5, 5);
-      ctx.fillRect(m.x - half + 16, m.y - 6, 5, 5);
+      ctx.fillRect(m.x - half + 6, m.y - 6, 5, 5); ctx.fillRect(m.x - half + 16, m.y - 6, 5, 5);
 
-      const hpW = m.isBoss ? 76 : 36;
-      const hpX = m.x - hpW / 2;
-      const hpY = m.y - half - 10;
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(hpX, hpY, hpW, 5);
-      ctx.fillStyle = m.isBoss ? '#f87171' : '#4ade80';
-      ctx.fillRect(hpX, hpY, hpW * Math.max(0, m.hp / m.maxHp), 5);
+      const hpW = m.isBoss ? 76 : 36, hpX = m.x - hpW / 2, hpY = m.y - half - 10;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(hpX, hpY, hpW, 5);
+      ctx.fillStyle = m.isBoss ? '#f87171' : '#4ade80'; ctx.fillRect(hpX, hpY, hpW * Math.max(0, m.hp / m.maxHp), 5);
       if (m.isBoss && m.bossKind) {
-        ctx.fillStyle = '#fca5a5';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(BOSS_NAMES[m.bossKind], m.x, hpY - 4);
       }
       ctx.restore();
     }
 
     for (const p of rt.projectiles) {
-      ctx.save();
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
+      ctx.save(); ctx.fillStyle = p.color; ctx.beginPath();
       if (p.kind === 'arrow') ctx.fillRect(p.x - 7, p.y - 2, 14, 4);
       else if (p.kind === 'slash') { ctx.arc(p.x, p.y, 7, -Math.PI / 2, Math.PI / 2); ctx.fill(); }
       else { ctx.arc(p.x, p.y, p.enemy ? 6 : 5, 0, Math.PI * 2); ctx.fill(); }
@@ -1539,8 +1474,7 @@
     }
 
     for (const pt of rt.particles) {
-      ctx.fillStyle = pt.color;
-      ctx.globalAlpha = Math.max(0, Math.min(1, pt.life));
+      ctx.fillStyle = pt.color; ctx.globalAlpha = Math.max(0, Math.min(1, pt.life));
       ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
     }
     ctx.globalAlpha = 1;
@@ -1548,47 +1482,50 @@
     for (const fx of rt.skillFx) if (fx.life > 0) drawSkillVfx(ctx, fx);
 
     for (const t of rt.texts) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, t.life));
-      ctx.fillStyle = t.color;
-      ctx.font = t.big ? 'bold 20px sans-serif' : 'bold 13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(t.value, t.x, t.y);
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, t.life));
+      ctx.fillStyle = t.color; ctx.font = t.big ? 'bold 20px sans-serif' : 'bold 13px sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(t.value, t.x, t.y); ctx.restore();
     }
 
     if (rt.realmFlash > 0) {
-      ctx.fillStyle = `rgba(253, 224, 71, ${rt.realmFlash * 0.25})`;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillStyle = `rgba(253, 224, 71, ${rt.realmFlash * 0.25})`; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
     }
     if (rt.breakthroughMsg) {
-      ctx.save();
-      ctx.fillStyle = rt.breakthroughMsg.good ? '#fde047' : '#f87171';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(rt.breakthroughMsg.text, CANVAS_W / 2, 78);
-      ctx.restore();
+      ctx.save(); ctx.fillStyle = rt.breakthroughMsg.good ? '#fde047' : '#f87171';
+      ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(rt.breakthroughMsg.text, CANVAS_W / 2, 78); ctx.restore();
     }
     if (rt.levelUpMsg) {
-      ctx.save();
-      ctx.fillStyle = '#4ade80';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`Thăng Cấp Lv.${rt.levelUpMsg.level}! (+${rt.levelUpMsg.pts} Điểm Tiềm Năng)`, CANVAS_W / 2, 108);
-      ctx.restore();
+      ctx.save(); ctx.fillStyle = '#4ade80'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`Thăng Cấp Lv.${rt.levelUpMsg.level}! (+${rt.levelUpMsg.pts} Điểm Tiềm Năng)`, CANVAS_W / 2, 108); ctx.restore();
     }
     if (rt.castleDown > 0) {
-      ctx.fillStyle = 'rgba(0,0,0,0.62)';
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-      ctx.fillStyle = '#f87171';
-      ctx.font = 'bold 26px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillStyle = '#f87171'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(`Tháp thất thủ! Hồi phục sau ${Math.ceil(rt.castleDown)}s`, CANVAS_W / 2, CANVAS_H / 2);
     }
   }
 
+  function hasClaimableQuest() {
+    return QUEST_DEFS.some((q) => {
+      const done = save.quests[q.key] || 0;
+      const target = q.base + done * q.step;
+      return q.getVal() >= target;
+    });
+  }
+
+  const buffBar = document.getElementById('buffBar');
   const skillDock = document.getElementById('skillDock');
   const mainPanel = document.getElementById('mainPanel');
+
+  function renderBuffBar() {
+    const tags = [];
+    if (rt.buffs.qiPill > 0) tags.push(`Tụ Khí ×3 (${Math.ceil(rt.buffs.qiPill)}s)`);
+    if (rt.buffs.furyPill > 0) tags.push(`Cuồng Bạo ×2.5 (${Math.ceil(rt.buffs.furyPill)}s)`);
+    if (rt.buffs.goldPill > 0) tags.push(`Tài Lộc ×3 (${Math.ceil(rt.buffs.goldPill)}s)`);
+    if (save.btBonus > 0) tags.push(`Trúc Cơ Đan (+${Math.round(save.btBonus * 100)}% Đột Phá)`);
+    buffBar.innerHTML = tags.map((t) => `<span class="buff-tag">${t}</span>`).join('');
+  }
 
   function renderSkillDock() {
     skillDock.innerHTML = '';
@@ -1617,12 +1554,7 @@
 
   function renderMainPanel() {
     if (activeNav === 'army') {
-      const filters = [
-        ['all', 'Tất cả'],
-        ['hero', 'Tu Sĩ'],
-        ['archer', 'Cung Thủ'],
-        ['turret', 'Tháp Pháo']
-      ];
+      const filters = [['all', 'Tất cả'], ['hero', 'Tu Sĩ'], ['archer', 'Cung Thủ'], ['turret', 'Tháp Pháo']];
       const mults = [1, 10, 'max'];
       mainPanel.innerHTML = `
         <div class="panel-head">
@@ -1639,7 +1571,6 @@
         b.onclick = () => { armyFilter = k; renderMainPanel(); };
         fBox.appendChild(b);
       }
-
       const mBox = document.getElementById('buyMults');
       for (const m of mults) {
         const b = document.createElement('button');
@@ -1709,7 +1640,7 @@
           <div class="card">
             <div class="card-info">
               <div class="card-title c-amber">${tier.name} (Lv.${save.castleLevel})</div>
-              <div class="card-sub">Tiến hoá bậc ${tier.evoStage} (×${tier.evoMult.toFixed(1)} lực) • Tiếp: Lv.${tier.nextEvoLv}</div>
+              <div class="card-sub">Bậc ${tier.evoStage} (×${tier.evoMult.toFixed(1)} lực) • Tiếp: Lv.${tier.nextEvoLv}</div>
             </div>
             <button id="actCastle" class="act-btn gold" ${save.gold < cCost ? 'disabled' : ''}>${fmt(cCost)}</button>
           </div>
@@ -1732,7 +1663,7 @@
           <div class="card" style="margin-top:7px;border-color:#f59e0b;background:#2b1605">
             <div class="card-info">
               <div class="card-title c-amber">Luân Hồi Chuyển Sinh (Công Đức: ${save.karma})</div>
-              <div class="card-sub">Nhận +${karmaGain(save.realm)} Công Đức (mỗi điểm ×1.25 sát thương vĩnh viễn)</div>
+              <div class="card-sub">Nhận +${karmaGain(save.realm)} Công Đức (giữ nguyên Tiên Ngọc & Cổ Vật)</div>
             </div>
             <button id="actRebirth" class="act-btn gold">Chuyển Sinh</button>
           </div>` : ''}`;
@@ -1740,7 +1671,9 @@
       document.getElementById('actBt').onclick = () => {
         if (save.qi < reqQi) return;
         save.qi -= reqQi;
-        if (Math.random() < breakthroughChance(save.realm)) {
+        const chance = breakthroughChance(save.realm);
+        save.btBonus = 0;
+        if (Math.random() < chance) {
           save.realm += 1;
           rt.realmFlash = 1.6;
           rt.breakthroughMsg = { text: `ĐỘT PHÁ THÀNH CÔNG: ${realmName(save.realm)}!`, life: 3, good: true };
@@ -1748,39 +1681,94 @@
           save.qi += reqQi * 0.4;
           rt.breakthroughMsg = { text: 'Đột phá thất bại — tâm ma phản phệ', life: 3, good: false };
         }
-        persistLocalSave();
-        updateUi();
+        persistLocalSave(); updateUi();
       };
       document.getElementById('actCastle').onclick = () => {
         if (save.gold < cCost) return;
-        save.gold -= cCost;
-        save.castleLevel += 1;
-        syncCastleHp();
-        persistLocalSave();
-        updateUi();
+        save.gold -= cCost; save.castleLevel += 1; syncCastleHp(); persistLocalSave(); updateUi();
       };
       document.getElementById('actWeapon').onclick = () => {
         if (save.gold < wCost) return;
-        save.gold -= wCost;
-        save.weaponLevel += 1;
-        persistLocalSave();
-        updateUi();
+        save.gold -= wCost; save.weaponLevel += 1; persistLocalSave(); updateUi();
       };
       document.getElementById('actCrit').onclick = () => {
         if (save.gold < crCost) return;
-        save.gold -= crCost;
-        save.critLevel += 1;
-        persistLocalSave();
-        updateUi();
+        save.gold -= crCost; save.critLevel += 1; persistLocalSave(); updateUi();
       };
       if (canRebirth) {
         document.getElementById('actRebirth').onclick = () => {
           const gain = karmaGain(save.realm);
-          save = { ...defaultSave(), karma: save.karma + gain, bestWave: save.bestWave, totalKills: save.totalKills };
-          persistLocalSave();
-          restartWave();
-          updateUi();
+          save = {
+            ...defaultSave(),
+            karma: save.karma + gain,
+            jade: save.jade,
+            relics: { ...save.relics },
+            quests: { ...save.quests },
+            bestWave: save.bestWave,
+            totalKills: save.totalKills
+          };
+          persistLocalSave(); restartWave(); updateUi();
         };
+      }
+      return;
+    }
+
+    if (activeNav === 'alchemy') {
+      mainPanel.innerHTML = `
+        <div class="panel-head">
+          <div class="sub-tabs">
+            <button class="sub-btn ${alchemyTab === 'relics' ? 'active' : ''}" id="tabRelics">Cổ Vật Vĩnh Viễn</button>
+            <button class="sub-btn ${alchemyTab === 'pills' ? 'active' : ''}" id="tabPills">Luyện Đan Dược</button>
+          </div>
+          <div style="font-size:11px;color:#2dd4bf;font-weight:800">Tiên Ngọc: ${fmt(save.jade)}</div>
+        </div>
+        <div class="grid-2" id="alchemyGrid"></div>`;
+
+      document.getElementById('tabRelics').onclick = () => { alchemyTab = 'relics'; renderMainPanel(); };
+      document.getElementById('tabPills').onclick = () => { alchemyTab = 'pills'; renderMainPanel(); };
+
+      const grid = document.getElementById('alchemyGrid');
+      if (alchemyTab === 'relics') {
+        for (const r of RELIC_DEFS) {
+          const lv = save.relics[r.key] || 0;
+          const cost = relicCost(r, lv);
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-info">
+              <div class="card-title" style="color:${r.color}">${r.name} (Lv.${lv})</div>
+              <div class="card-sub">${r.desc}</div>
+            </div>
+            <button class="act-btn primary" ${save.jade < cost ? 'disabled' : ''}>${cost} Ngọc</button>`;
+          card.querySelector('button').onclick = () => {
+            if (save.jade < cost) return;
+            save.jade -= cost;
+            save.relics[r.key] = lv + 1;
+            if (r.key === 'cauldron') syncCastleHp();
+            persistLocalSave(); updateUi();
+          };
+          grid.appendChild(card);
+        }
+      } else {
+        for (const p of PILL_DEFS) {
+          const maxedBt = p.id === 'btPill' && save.btBonus >= 0.4;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-info">
+              <div class="card-title" style="color:${p.color}">${p.name}</div>
+              <div class="card-sub">${p.desc}</div>
+            </div>
+            <button class="act-btn gold" ${save.jade < p.costJade || maxedBt ? 'disabled' : ''}>${maxedBt ? 'Tối đa' : p.costJade + ' Ngọc'}</button>`;
+          card.querySelector('button').onclick = () => {
+            if (save.jade < p.costJade || maxedBt) return;
+            save.jade -= p.costJade;
+            if (p.id === 'btPill') save.btBonus = Math.min(0.4, (save.btBonus || 0) + 0.2);
+            else rt.buffs[p.id] = (rt.buffs[p.id] || 0) + p.duration;
+            persistLocalSave(); updateUi();
+          };
+          grid.appendChild(card);
+        }
       }
       return;
     }
@@ -1805,9 +1793,7 @@
       document.getElementById('btnResetStats').onclick = () => {
         save.statPoints += spent;
         save.stats = { str: 0, int: 0, agi: 0, vit: 0, luk: 0 };
-        syncCastleHp();
-        persistLocalSave();
-        updateUi();
+        syncCastleHp(); persistLocalSave(); updateUi();
       };
 
       const list = document.getElementById('statsList');
@@ -1832,8 +1818,7 @@
             save.statPoints -= add;
             save.stats[st.key] += add;
             if (st.key === 'vit') syncCastleHp();
-            persistLocalSave();
-            updateUi();
+            persistLocalSave(); updateUi();
           };
         });
         list.appendChild(row);
@@ -1841,27 +1826,28 @@
       return;
     }
 
-    if (activeNav === 'skills') {
-      const cdr = skillCdrMult();
-      mainPanel.innerHTML = `<div class="grid-2" id="skillList"></div>`;
-      const list = document.getElementById('skillList');
-      for (const sk of SKILLS) {
-        const unlocked = save.realm >= sk.unlockRealm;
-        const cd = rt.skillCooldowns[sk.id] || 0;
+    if (activeNav === 'quests') {
+      mainPanel.innerHTML = `<div class="grid-2" id="questList"></div>`;
+      const list = document.getElementById('questList');
+      for (const q of QUEST_DEFS) {
+        const done = save.quests[q.key] || 0;
+        const target = q.base + done * q.step;
+        const cur = q.getVal();
+        const ready = cur >= target;
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'card' + (ready ? ' quest-ready' : '');
         card.innerHTML = `
           <div class="card-info">
-            <div class="card-title" style="color:${sk.color}">${sk.name}</div>
-            <div class="card-sub">${sk.desc}</div>
-            <div class="card-sub">${!unlocked ? 'Mở khóa ở ' + realmName(sk.unlockRealm) : 'Hồi chiêu: ' + Math.round(sk.cd * cdr) + 's'}</div>
+            <div class="card-title c-amber">${q.name} (${fmt(cur)} / ${fmt(target)})</div>
+            <div class="card-sub">Thưởng: +${q.rewardJade} Tiên Ngọc • +${q.rewardPts} Điểm Tiềm Năng</div>
           </div>
-          <button class="act-btn primary" ${!unlocked || cd > 0 ? 'disabled' : ''}>${!unlocked ? 'Khóa' : cd > 0 ? Math.ceil(cd) + 's' : 'Thi triển'}</button>`;
+          <button class="act-btn green" ${!ready ? 'disabled' : ''}>${ready ? 'Nhận' : 'Đang làm'}</button>`;
         card.querySelector('button').onclick = () => {
-          if (!unlocked || cd > 0) return;
-          rt.skillCooldowns[sk.id] = sk.cd * cdr;
-          castSkill(sk.id);
-          updateUi();
+          if (!ready) return;
+          save.quests[q.key] = done + 1;
+          save.jade += q.rewardJade;
+          save.statPoints += q.rewardPts;
+          persistLocalSave(); updateUi();
         };
         list.appendChild(card);
       }
@@ -1874,15 +1860,44 @@
     document.getElementById('stGold').textContent = fmt(save.gold);
     document.getElementById('stQiLabel').textContent = `Linh Khí (+${fmt(qiPerSecond())}/s)`;
     document.getElementById('stQi').textContent = `${fmt(save.qi)} / ${fmt(reqQi)}`;
+    document.getElementById('stJade').textContent = fmt(save.jade);
     document.getElementById('stRealm').textContent = realmName(save.realm);
 
     const badge = document.getElementById('badgeLv');
     badge.textContent = save.statPoints > 0 ? `Lv.${save.level} (+${save.statPoints})` : `Lv.${save.level}`;
     badge.classList.toggle('has-pts', save.statPoints > 0);
     document.getElementById('dotPts').style.display = save.statPoints > 0 ? 'inline-block' : 'none';
+    document.getElementById('dotQuest').style.display = hasClaimableQuest() ? 'inline-block' : 'none';
 
+    renderBuffBar();
     renderSkillDock();
     renderMainPanel();
+  }
+
+  function checkOfflineRewards() {
+    const now = Date.now();
+    const elapsedSec = Math.min(12 * 3600, Math.floor((now - (save.lastSavedAt || now)) / 1000));
+    if (elapsedSec < 60) return;
+    const ms = monsterStats(save.wave);
+    const goldGain = Math.floor(ms.gold * (elapsedSec / 3.5));
+    const qiGain = Math.floor(qiPerSecond() * elapsedSec * 0.7);
+    const xpGain = Math.floor(xpFromKill(save.wave, false) * (elapsedSec / 4));
+    const mins = Math.floor(elapsedSec / 60);
+    document.getElementById('offlineDesc').innerHTML =
+      `Bạn đã treo máy <strong>${mins >= 60 ? Math.floor(mins / 60) + ' giờ ' + (mins % 60) + ' phút' : mins + ' phút'}</strong>.<br><br>` +
+      `• Linh Thạch: <strong class="c-yellow">+${fmt(goldGain)}</strong><br>` +
+      `• Linh Khí: <strong class="c-sky">+${fmt(qiGain)}</strong><br>` +
+      `• Kinh Nghiệm: <strong class="c-emerald">+${fmt(xpGain)} XP</strong>`;
+    const oModal = document.getElementById('offlineModal');
+    oModal.classList.add('open');
+    document.getElementById('btnClaimOffline').onclick = () => {
+      save.gold += goldGain;
+      save.qi += qiGain;
+      grantXp(xpGain);
+      persistLocalSave();
+      oModal.classList.remove('open');
+      updateUi();
+    };
   }
 
   document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -1900,8 +1915,11 @@
     renderMainPanel();
   };
 
+  document.getElementById('btnInstallTop').onclick = triggerInstallApp;
+  document.getElementById('btnInstallModal').onclick = triggerInstallApp;
+
   document.getElementById('btnSpeed').onclick = (e) => {
-    gameSpeed = gameSpeed === 1 ? 2 : gameSpeed === 2 ? 4 : 1;
+    gameSpeed = gameSpeed === 1 ? 2 : gameSpeed === 2 ? 4 : gameSpeed === 4 ? 8 : 1;
     e.target.textContent = `${gameSpeed}×`;
     e.target.classList.toggle('active', gameSpeed > 1);
   };
@@ -1952,7 +1970,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = '(Đã cập nhật trực tiếp)';
+    document.getElementById('verTag').textContent = '(v3.0 • Cập nhật trực tiếp)';
   }
 
   const updateInput = document.getElementById('updateInput');
@@ -1971,12 +1989,8 @@
         persistLocalSave();
         await saveLocalUpdate(text);
         window.__TU_TIEN_BOOTED__ = true;
-        document.open();
-        document.write(text);
-        document.close();
-      } catch {
-        alert('Không thể lưu bản cập nhật vào trình duyệt.');
-      }
+        document.open(); document.write(text); document.close();
+      } catch { alert('Không thể lưu bản cập nhật vào trình duyệt.'); }
     };
     reader.readAsText(file);
   };
@@ -2003,19 +2017,14 @@
   };
 
   document.getElementById('btnClearSprite').onclick = () => {
-    spriteCache = {};
-    hasCustomSprites = false;
-    clearSpriteBlob();
+    spriteCache = {}; hasCustomSprites = false; clearSpriteBlob();
     document.getElementById('btnClearSprite').style.display = 'none';
   };
 
   document.getElementById('btnReset').onclick = () => {
     if (!confirm('Xóa toàn bộ tiến trình và chơi lại từ đầu?')) return;
-    save = defaultSave();
-    persistLocalSave();
-    restartWave();
-    modal.classList.remove('open');
-    updateUi();
+    save = defaultSave(); persistLocalSave(); restartWave();
+    modal.classList.remove('open'); updateUi();
   };
 
   const canvas = document.getElementById('gameCanvas');
@@ -2023,26 +2032,20 @@
 
   loadSpriteBlob().then((url) => { if (url) applySpriteDataUrl(url); });
   syncCastleHp();
+  checkOfflineRewards();
   updateUi();
 
-  let last = performance.now();
-  let uiAcc = 0;
-  let saveAcc = 0;
+  let last = performance.now(), uiAcc = 0, saveAcc = 0;
 
   function loop(now) {
     const rawDt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    const dt = rawDt * gameSpeed;
-
-    tick(dt);
+    tick(rawDt * gameSpeed, rawDt);
     render(ctx);
-
     uiAcc += rawDt;
     if (uiAcc >= 0.2) { uiAcc = 0; updateUi(); }
-
     saveAcc += rawDt;
     if (saveAcc >= 5) { saveAcc = 0; persistLocalSave(); }
-
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
