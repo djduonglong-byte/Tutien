@@ -30,7 +30,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v3.0</title>
+<title>Tu Tiên Thủ Tháp v3.1</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -403,20 +403,23 @@
 </div>
 
 <div id="settingsModal" class="modal-bg">
-  <div class="modal">
-    <h3>☰ Cài đặt & Cập nhật <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v3.0)</span></h3>
-    <p>Cài đặt game thành App ngoài màn hình chính hoặc cập nhật trực tiếp bằng file <strong>.html</strong> mới mà không cần qua GitHub.</p>
+  <div class="modal" style="max-height:88vh;overflow-y:auto">
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v3.1)</span></h3>
+    <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
+    <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
+    <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button id="btnBgmToggle" class="act-btn" style="display:none">Nhạc nền: Bật</button>
+      <button id="btnExportSave" class="act-btn">Xuất Save (.json)</button>
+    </div>
     <button id="btnInstallModal" class="act-btn green">Cài đặt App ra màn hình chính</button>
-    <button id="btnDirectUpdate" class="act-btn gold">Cập nhật trực tiếp (Chọn file .html)</button>
     <button id="btnRevertUpdate" class="act-btn" style="display:none">Khôi phục bản gốc trên web</button>
     <hr style="border:none;border-top:1px solid #1e293b;margin:2px 0">
-    <button id="btnSprite" class="act-btn primary">Nạp ảnh Sprite Sheet (Tự tách nền)</button>
     <button id="btnClearSprite" class="act-btn" style="display:none">Gỡ ảnh Sprite (Dùng hình vẽ code)</button>
     <button id="btnAutoBuy" class="act-btn">Tự động nâng Tháp: Tắt</button>
     <button id="btnReset" class="mini-btn danger" style="padding:8px">Xóa dữ liệu & Chơi lại từ đầu</button>
     <button id="btnCloseModal" class="act-btn">Đóng</button>
-    <input id="spriteInput" type="file" accept="image/*" style="display:none">
-    <input id="updateInput" type="file" accept=".html,text/html" style="display:none">
+    <input id="anyFileInput" type="file" multiple style="display:none">
   </div>
 </div>
 
@@ -1970,29 +1973,195 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = '(v3.0 • Cập nhật trực tiếp)';
+    document.getElementById('verTag').textContent = '(v3.1 • Cập nhật trực tiếp)';
   }
 
-  const updateInput = document.getElementById('updateInput');
-  document.getElementById('btnDirectUpdate').onclick = () => updateInput.click();
-  updateInput.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const text = String(reader.result || '');
-      if (!text.includes('<html') && !text.includes('<!DOCTYPE')) {
-        alert('File không hợp lệ! Hãy chọn đúng file .html của game.');
-        return;
+  let bgmAudio = null;
+  let bgmEnabled = true;
+
+  function openFilesDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('tu_tien_files_vault_v1', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('files', { keyPath: 'name' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function putVaultFile(record) {
+    const db = await openFilesDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function listVaultFiles() {
+    try {
+      const db = await openFilesDb();
+      return await new Promise((resolve) => {
+        const req = db.transaction('files', 'readonly').objectStore('files').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    } catch { return []; }
+  }
+
+  async function deleteVaultFile(name) {
+    const db = await openFilesDb();
+    return new Promise((resolve) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').delete(name);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }
+
+  function playBgmFromDataUrl(dataUrl) {
+    if (bgmAudio) { bgmAudio.pause(); bgmAudio = null; }
+    bgmAudio = new Audio(dataUrl);
+    bgmAudio.loop = true;
+    bgmAudio.volume = 0.5;
+    document.getElementById('btnBgmToggle').style.display = 'block';
+    document.getElementById('btnBgmToggle').textContent = 'Nhạc nền: Bật';
+    bgmEnabled = true;
+    bgmAudio.play().catch(() => {});
+  }
+
+  function applyCustomCss(name, cssText) {
+    const id = 'mod-css-' + name.replace(/[^a-z0-9]/gi, '_');
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('style');
+      el.id = id;
+      document.head.appendChild(el);
+    }
+    el.textContent = cssText;
+  }
+
+  async function refreshVaultUi() {
+    const box = document.getElementById('uploadedFilesBox');
+    const files = await listVaultFiles();
+    if (!files.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'block';
+    box.innerHTML = files.map((f) =>
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 2px;border-bottom:1px solid #1e293b">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1">${f.name} <span style="color:#64748b">(${f.kind})</span></span>
+        <button class="mini-btn danger" data-del="${f.name.replace(/"/g, '&quot;')}" style="padding:2px 6px;font-size:10px">Xóa</button>
+      </div>`
+    ).join('');
+    box.querySelectorAll('button[data-del]').forEach((b) => {
+      b.onclick = async () => {
+        await deleteVaultFile(b.dataset.del);
+        refreshVaultUi();
+      };
+    });
+  }
+
+  document.getElementById('btnBgmToggle').onclick = (e) => {
+    if (!bgmAudio) return;
+    bgmEnabled = !bgmEnabled;
+    if (bgmEnabled) bgmAudio.play().catch(() => {});
+    else bgmAudio.pause();
+    e.target.textContent = `Nhạc nền: ${bgmEnabled ? 'Bật' : 'Tắt'}`;
+  };
+
+  document.getElementById('btnExportSave').onclick = () => {
+    persistLocalSave();
+    const blob = new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `tu-tien-save-dot-${save.wave}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  function readFileAs(file, mode) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      if (mode === 'text') r.readAsText(file);
+      else r.readAsDataURL(file);
+    });
+  }
+
+  const anyFileInput = document.getElementById('anyFileInput');
+  document.getElementById('btnAnyUpload').onclick = () => anyFileInput.click();
+  anyFileInput.onchange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    anyFileInput.value = '';
+    if (!files.length) return;
+
+    let htmlToBoot = null;
+    const summary = [];
+
+    for (const file of files) {
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+        const text = String(await readFileAs(file, 'text'));
+        if (text.includes('<html') || text.includes('<!DOCTYPE')) {
+          persistLocalSave();
+          await saveLocalUpdate(text);
+          htmlToBoot = text;
+          summary.push(`Cập nhật game: ${file.name}`);
+        }
+      } else if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/i.test(lower)) {
+        const dataUrl = String(await readFileAs(file, 'dataurl'));
+        applySpriteDataUrl(dataUrl);
+        await saveSpriteBlob(dataUrl);
+        await putVaultFile({ name: file.name, kind: 'Ảnh Sprite', data: dataUrl });
+        summary.push(`Ảnh Sprite: ${file.name}`);
+      } else if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/i.test(lower)) {
+        const dataUrl = String(await readFileAs(file, 'dataurl'));
+        playBgmFromDataUrl(dataUrl);
+        await putVaultFile({ name: file.name, kind: 'Nhạc nền', data: dataUrl });
+        summary.push(`Nhạc nền: ${file.name}`);
+      } else if (lower.endsWith('.json')) {
+        const text = String(await readFileAs(file, 'text'));
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed && typeof parsed === 'object' && ('wave' in parsed || 'gold' in parsed)) {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+            save = loadLocalSave();
+            syncCastleHp();
+            restartWave();
+            updateUi();
+            summary.push(`Khôi phục Save: ${file.name}`);
+          } else {
+            await putVaultFile({ name: file.name, kind: 'JSON', data: text });
+            summary.push(`Lưu JSON: ${file.name}`);
+          }
+        } catch {
+          await putVaultFile({ name: file.name, kind: 'JSON', data: text });
+          summary.push(`Lưu file: ${file.name}`);
+        }
+      } else if (lower.endsWith('.css')) {
+        const text = String(await readFileAs(file, 'text'));
+        applyCustomCss(file.name, text);
+        await putVaultFile({ name: file.name, kind: 'CSS', data: text });
+        summary.push(`Giao diện CSS: ${file.name}`);
+      } else if (lower.endsWith('.js')) {
+        const text = String(await readFileAs(file, 'text'));
+        await putVaultFile({ name: file.name, kind: 'JS', data: text });
+        try { new Function(text)(); } catch {}
+        summary.push(`Script JS: ${file.name}`);
+      } else {
+        const dataUrl = String(await readFileAs(file, 'dataurl'));
+        await putVaultFile({ name: file.name, kind: 'File', data: dataUrl });
+        summary.push(`Đã lưu: ${file.name}`);
       }
-      try {
-        persistLocalSave();
-        await saveLocalUpdate(text);
-        window.__TU_TIEN_BOOTED__ = true;
-        document.open(); document.write(text); document.close();
-      } catch { alert('Không thể lưu bản cập nhật vào trình duyệt.'); }
-    };
-    reader.readAsText(file);
+    }
+
+    await refreshVaultUi();
+    if (htmlToBoot) {
+      window.__TU_TIEN_BOOTED__ = true;
+      document.open(); document.write(htmlToBoot); document.close();
+      return;
+    }
+    if (summary.length) alert('Đã xử lý:\n• ' + summary.join('\n• '));
   };
 
   document.getElementById('btnRevertUpdate').onclick = async () => {
@@ -2002,19 +2171,13 @@
     location.reload();
   };
 
-  const spriteInput = document.getElementById('spriteInput');
-  document.getElementById('btnSprite').onclick = () => spriteInput.click();
-  spriteInput.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      applySpriteDataUrl(reader.result);
-      saveSpriteBlob(reader.result);
-      modal.classList.remove('open');
-    };
-    reader.readAsDataURL(file);
-  };
+  listVaultFiles().then((files) => {
+    for (const f of files) {
+      if (f.kind === 'CSS') applyCustomCss(f.name, f.data);
+      if (f.kind === 'Nhạc nền' && !bgmAudio) playBgmFromDataUrl(f.data);
+    }
+    refreshVaultUi();
+  });
 
   document.getElementById('btnClearSprite').onclick = () => {
     spriteCache = {}; hasCustomSprites = false; clearSpriteBlob();
