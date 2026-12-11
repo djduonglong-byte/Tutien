@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 48;
+  window.__CURRENT_GAME_VER__ = 49;
   try {
     localStorage.removeItem('tu_tien_override_html_v1');
     if (window.indexedDB && indexedDB.deleteDatabase) {
@@ -30,7 +30,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v4.8</title>
+<title>Tu Tiên Thủ Tháp v4.9</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -695,6 +695,7 @@
         <button id="btnQuickUpAll" class="q-btn gold">Nâng Đội Hình</button>
         <button id="btnQuickStats" class="q-btn cyan">Chỉ Số %</button>
         <button id="btnQuickUpload" class="q-btn">+ File</button>
+        <button id="btnApplyMenuUpdate" class="q-btn" style="display:none;background:#14532d;border-color:#4ade80;color:#dcfce7">Cập Nhật</button>
         <button id="btnClearSearch" class="q-btn" style="display:none">Xóa lọc</button>
       </div>
     </div>
@@ -747,10 +748,11 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v4.8)</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v4.9)</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
+    <button id="btnApplyPendingUpdate" class="act-btn green" style="display:none">Cập Nhật Bản Game Vừa Đẩy</button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
       <button id="btnBgmToggle" class="act-btn" style="display:none">Nhạc nền: Bật</button>
       <button id="btnExportSave" class="act-btn">Xuất Save (.json)</button>
@@ -2928,7 +2930,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = '(v4.8 • Cập nhật trực tiếp)';
+    document.getElementById('verTag').textContent = '(v4.9 • Cập nhật trực tiếp)';
   }
 
   let bgmAudio = null;
@@ -3060,8 +3062,9 @@
         if (text.includes('<html') || text.includes('<!DOCTYPE')) {
           persistLocalSave();
           await saveLocalUpdate(text);
+          window.__PENDING_GAME_HTML__ = text;
           htmlToBoot = text;
-          summary.push(`Cập nhật game: ${file.name}`);
+          summary.push(`Đã nạp sẵn bản cập nhật: ${file.name}`);
         }
       } else if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/i.test(lower)) {
         const dataUrl = String(await readFileAs(file, 'dataurl'));
@@ -3112,7 +3115,11 @@
 
     await refreshVaultUi();
     if (htmlToBoot) {
-      location.reload();
+      const mBtn = document.getElementById('btnApplyMenuUpdate');
+      const sBtn = document.getElementById('btnApplyPendingUpdate');
+      if (mBtn) mBtn.style.display = 'inline-block';
+      if (sBtn) sBtn.style.display = 'block';
+      alert('Đã tải file lên! Bấm nút "Cập Nhật" để áp dụng bản mới ngay (vẫn giữ nguyên dữ liệu chơi).');
       return;
     }
     if (summary.length) alert('Đã xử lý:\n• ' + summary.join('\n• '));
@@ -3137,6 +3144,17 @@
     spriteCache = {}; hasCustomSprites = false; clearSpriteBlob();
     document.getElementById('btnClearSprite').style.display = 'none';
   };
+
+  async function applyStagedGameUpdate() {
+    persistLocalSave();
+    if (window.__PENDING_GAME_HTML__) {
+      await saveLocalUpdate(window.__PENDING_GAME_HTML__);
+    }
+    location.reload();
+  }
+
+  document.getElementById('btnApplyMenuUpdate').onclick = applyStagedGameUpdate;
+  document.getElementById('btnApplyPendingUpdate').onclick = applyStagedGameUpdate;
 
   document.getElementById('btnReset').onclick = () => {
     if (!confirm('Xóa toàn bộ tiến trình và chơi lại từ đầu?')) return;
