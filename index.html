@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 81;
+  window.__CURRENT_GAME_VER__ = 83;
   try {
     localStorage.removeItem('tu_tien_override_html_v1');
     if (window.indexedDB && indexedDB.deleteDatabase) {
@@ -42,7 +42,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v8.1</title>
+<title>Tu Tiên Thủ Tháp v8.3</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -704,6 +704,7 @@
     <div class="menu-top-bar">
       <input id="menuSearch" class="menu-search" type="search" placeholder="Tìm nhanh tướng, cổ vật, chỉ số, nhiệm vụ...">
       <div class="menu-quick-actions">
+        <button id="btnPrevWave" class="q-btn">◀ Wave Trước</button>
         <button id="btnQuickUpAll" class="q-btn gold">Nâng Đội Hình</button>
         <button id="btnAutoArmy" class="q-btn">Auto Nâng: Tắt</button>
         <button id="btnAutoBreakthrough" class="q-btn">Auto Đột Phá: Tắt</button>
@@ -761,7 +762,7 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v8.1 • Giới Hạn Tiềm Năng & Bảng Mới</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v8.3 • Tiềm Năng Suy Giảm, Căn Cốt, Học Nghệ & Danh Hiệu</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
@@ -893,6 +894,50 @@
     { key: 'genesis', name: 'Tạo Hóa', color: '#fde047', desc: '+25% Máu Tháp & hồi phục mỗi điểm (Tối đa 100)' },
     { key: 'infinity', name: 'Vô Cực', color: '#e879f9', desc: '+20% Linh Thạch & +1% Bạo Kích (Tối đa 100)' }
   ];
+
+  const TITLE_RANKS = [
+    'Vô Danh Tán Tu',
+    'Khổ Hành Tu Sĩ',
+    'Trảm Yêu Kiếm Khách',
+    'Linh Trận Đạo Sư',
+    'Đạo Chủ Cửu Thiên',
+    'Hỗn Nguyên Chí Tôn'
+  ];
+
+  function totalInvestedPotential() {
+    const baseSum = Object.values(save.stats || {}).reduce((a, b) => a + b, 0);
+    const advSum = Object.values(save.advStats || {}).reduce((a, b) => a + b, 0);
+    return baseSum + advSum;
+  }
+
+  function potentialDiminishMult() {
+    const spent = totalInvestedPotential();
+    if (spent <= 120) return 1;
+    const mitigation = 1 + (save.boneRoot || 0) * 0.08;
+    const excess = (spent - 120) / mitigation;
+    return Math.max(0.28, 1 / (1 + excess * 0.0045));
+  }
+
+  function boneRootMult() {
+    const lv = save.boneRoot || 0;
+    return 1 + lv * 0.14 + Math.pow(lv, 1.25) * 0.03;
+  }
+
+  function artsMasteryMult() {
+    const lv = save.artsMastery || 0;
+    return 1 + lv * 0.16 + Math.pow(lv, 1.25) * 0.04;
+  }
+
+  function titleMult() {
+    const lv = save.titleLevel || 0;
+    return 1 + lv * 0.22 + Math.floor(lv / 5) * 0.35;
+  }
+
+  function currentTitleName() {
+    const idx = Math.min(TITLE_RANKS.length - 1, Math.floor((save.titleLevel || 0) / 3));
+    const tLv = save.titleLevel || 0;
+    return tLv > 0 ? `${TITLE_RANKS[idx]} (Cấp ${tLv})` : TITLE_RANKS[0];
+  }
 
   function activeStatListForBoard() {
     return (save.statBoardTier || 1) >= 2 ? ADV_STAT_DEFS : STAT_DEFS;
@@ -1176,6 +1221,9 @@
       stats: { str: 0, int: 0, agi: 0, vit: 0, luk: 0 },
       statBoardTier: 1,
       advStats: { dao: 0, soul: 0, body: 0, genesis: 0, infinity: 0 },
+      boneRoot: 0,
+      artsMastery: 0,
+      titleLevel: 0,
       relics: { bell: 0, mirror: 0, cauldron: 0, orb: 0, sword_soul: 0, heaven_seal: 0, chaos_lotus: 0, dao_heart: 0 },
       quests: { wave: 0, kills: 0, castle: 0, realm: 0, level: 0 },
       btBonus: 0,
@@ -1235,6 +1283,9 @@
             infinity: Math.max(0, Math.min(100, Number(a.infinity) || 0))
           };
         })(),
+        boneRoot: Math.max(0, Number(r.boneRoot) || 0),
+        artsMastery: Math.max(0, Number(r.artsMastery) || 0),
+        titleLevel: Math.max(0, Number(r.titleLevel) || 0),
         relics: {
           bell: Math.max(0, Number(rl.bell) || 0),
           mirror: Math.max(0, Number(rl.mirror) || 0),
@@ -1399,13 +1450,13 @@
   }
   function relicCost(def, lv) { return Math.round(def.baseCost * Math.pow(2.25, lv)); }
 
-  function strMult() { return (1 + save.stats.str * 0.07 + ((save.advStats && save.advStats.dao) || 0) * 0.18) * Math.pow(1.25, Math.max(0, (save.statBoardTier || 1) - 1)); }
-  function intMult() { return 1 + save.stats.int * 0.10 + ((save.advStats && save.advStats.soul) || 0) * 0.22; }
-  function agiSpeedMult() { return (1 + save.stats.agi * 0.02 + ((save.advStats && save.advStats.body) || 0) * 0.04) * relicSpdMult() * itemSpdMult(); }
-  function vitMult() { return (1 + save.stats.vit * 0.12 + ((save.advStats && save.advStats.genesis) || 0) * 0.25) * relicHpMult() * itemHpMult(); }
+  function strMult() { const raw = 1 + (save.stats.str * 0.07 + ((save.advStats && save.advStats.dao) || 0) * 0.18) * potentialDiminishMult(); return raw * artsMasteryMult() * titleMult() * Math.pow(1.25, Math.max(0, (save.statBoardTier || 1) - 1)); }
+  function intMult() { const raw = 1 + (save.stats.int * 0.10 + ((save.advStats && save.advStats.soul) || 0) * 0.22) * potentialDiminishMult(); return raw * boneRootMult() * titleMult(); }
+  function agiSpeedMult() { const raw = 1 + (save.stats.agi * 0.02 + ((save.advStats && save.advStats.body) || 0) * 0.04) * potentialDiminishMult(); return raw * (1 + (save.artsMastery || 0) * 0.015) * relicSpdMult() * itemSpdMult(); }
+  function vitMult() { const raw = 1 + (save.stats.vit * 0.12 + ((save.advStats && save.advStats.genesis) || 0) * 0.25) * potentialDiminishMult(); return raw * boneRootMult() * relicHpMult() * itemHpMult(); }
   function lukGoldMult() {
     const pillGold = (rt.buffs.goldPill > 0 ? 2.0 : 1) * (rt.buffs.divine_break > 0 ? 3.0 : 1);
-    return (1 + save.stats.luk * 0.08 + ((save.advStats && save.advStats.infinity) || 0) * 0.20) * relicResMult() * relicGoldExtraMult() * itemGoldMult() * pillGold;
+    const rawLuk = 1 + (save.stats.luk * 0.08 + ((save.advStats && save.advStats.infinity) || 0) * 0.20) * potentialDiminishMult(); return rawLuk * titleMult() * relicResMult() * relicGoldExtraMult() * itemGoldMult() * pillGold;
   }
 
   const GREAT_WORLDS = ['Phàm Giới', 'Tiên Giới', 'Hoàng Giới'];
@@ -1496,17 +1547,17 @@
   }
 
   function monsterStats(wave) {
-    const waveMult = Math.pow(1.05, Math.max(0, wave - 1));
-    const hpVal = wave <= 6 ? (32 + wave * 18) : (75 * waveMult + 32 * wave);
-    const goldVal = wave <= 6 ? (26 + wave * 11) : (10.5 * waveMult + 4.0);
-    const qiVal = wave <= 6 ? (4.0 + wave * 1.4) : (2.2 + wave * 0.7);
-    const touchVal = wave <= 6 ? (4.5 + wave * 1.6) : (9.5 * waveMult + wave * 1.1);
+    const stepMult = Math.pow(1.5, Math.max(0, wave - 1));
+    const hpVal = wave <= 2 ? (28 + wave * 14) : (48 * stepMult + 15 * wave);
+    const goldVal = wave <= 2 ? (28 + wave * 12) : (14 * Math.pow(1.22, Math.max(0, wave - 1)) + 4.0);
+    const qiVal = wave <= 2 ? (4.0 + wave * 1.5) : (2.5 * Math.pow(1.15, Math.max(0, wave - 1)) + wave * 0.8);
+    const touchVal = wave <= 2 ? (4.0 + wave * 1.5) : (8.0 * Math.pow(1.25, Math.max(0, wave - 1)) + wave * 1.2);
     return {
       hp: hpVal,
       gold: goldVal * lukGoldMult(),
       qi: qiVal * intMult() * relicResMult(),
       touch: touchVal,
-      speed: (28 + Math.min(40, wave * 0.45)) * (wave <= 6 ? 0.94 : 1)
+      speed: (28 + Math.min(42, wave * 0.45)) * (wave <= 6 ? 0.94 : 1)
     };
   }
 
@@ -2731,13 +2782,19 @@
         <div class="panel-head">
           <div class="sub-tabs">
             <button class="sub-btn ${statsTab === 'points' ? 'active' : ''}" id="tabStatPoints">Cộng Điểm</button>
-            <button class="sub-btn ${statsTab === 'summary' ? 'active' : ''}" id="tabStatSummary">Tổng Khuếch Đại (%)</button>
+            <button class="sub-btn ${statsTab === 'bone' ? 'active' : ''}" id="tabStatBone">Căn Cốt</button>
+            <button class="sub-btn ${statsTab === 'arts' ? 'active' : ''}" id="tabStatArts">Học Nghệ</button>
+            <button class="sub-btn ${statsTab === 'title' ? 'active' : ''}" id="tabStatTitle">Danh Hiệu</button>
+            <button class="sub-btn ${statsTab === 'summary' ? 'active' : ''}" id="tabStatSummary">Tổng %</button>
           </div>
           <div id="statHeadInfo" style="font-size:11px;color:#4ade80;font-weight:800"></div>
         </div>
         <div id="statsBody"></div>`;
 
       document.getElementById('tabStatPoints').onclick = () => { statsTab = 'points'; renderMainPanel(); };
+      document.getElementById('tabStatBone').onclick = () => { statsTab = 'bone'; renderMainPanel(); };
+      document.getElementById('tabStatArts').onclick = () => { statsTab = 'arts'; renderMainPanel(); };
+      document.getElementById('tabStatTitle').onclick = () => { statsTab = 'title'; renderMainPanel(); };
       document.getElementById('tabStatSummary').onclick = () => { statsTab = 'summary'; renderMainPanel(); };
 
       const body = document.getElementById('statsBody');
@@ -2802,6 +2859,102 @@
           });
           list.appendChild(row);
         }
+      } else if (statsTab === 'bone') {
+        const bLv = save.boneRoot || 0;
+        const bCost = Math.round(1200 * Math.pow(1.42, bLv));
+        const bJadeCost = 10 + Math.floor(bLv / 3) * 5;
+        body.innerHTML = `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-info">
+                <div class="card-title c-sky">Căn Cốt Tu Luyện (Cấp ${bLv})</div>
+                <div class="card-sub">Hệ số ×${boneRootMult().toFixed(2)} • Giảm suy giảm chỉ số tiềm năng & tăng tụ Khí/HP</div>
+              </div>
+              <button id="btnUpBoneGold" class="act-btn primary">${fmt(bCost)} Đá</button>
+            </div>
+            <div class="card">
+              <div class="card-info">
+                <div class="card-title c-teal">Đúc Căn Cốt Tiên Ngọc</div>
+                <div class="card-sub">Tăng nhanh 2 cấp Căn Cốt • Tốn ${bJadeCost} Tiên Ngọc</div>
+              </div>
+              <button id="btnUpBoneJade" class="act-btn gold">${bJadeCost} Ngọc</button>
+            </div>
+          </div>`;
+        document.getElementById('btnUpBoneGold').onclick = () => {
+          if (save.gold < bCost) return;
+          save.gold -= bCost;
+          save.boneRoot = (save.boneRoot || 0) + 1;
+          syncCastleHp(); persistLocalSave(); renderMainPanel(); updateUiLive();
+        };
+        document.getElementById('btnUpBoneJade').onclick = () => {
+          if (save.jade < bJadeCost) return;
+          save.jade -= bJadeCost;
+          save.boneRoot = (save.boneRoot || 0) + 2;
+          syncCastleHp(); persistLocalSave(); renderMainPanel(); updateUiLive();
+        };
+      } else if (statsTab === 'arts') {
+        const aLv = save.artsMastery || 0;
+        const aCost = Math.round(1500 * Math.pow(1.45, aLv));
+        const aJadeCost = 12 + Math.floor(aLv / 3) * 5;
+        body.innerHTML = `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-info">
+                <div class="card-title c-rose">Học Nghệ Thần Công (Cấp ${aLv})</div>
+                <div class="card-sub">Hệ số ×${artsMasteryMult().toFixed(2)} • Tăng sát thương & tốc độ đánh toàn đội</div>
+              </div>
+              <button id="btnUpArtsGold" class="act-btn primary">${fmt(aCost)} Đá</button>
+            </div>
+            <div class="card">
+              <div class="card-info">
+                <div class="card-title c-amber">Ngộ Học Nghệ Tiên Ngọc</div>
+                <div class="card-sub">Tăng nhanh 2 cấp Học Nghệ • Tốn ${aJadeCost} Tiên Ngọc</div>
+              </div>
+              <button id="btnUpArtsJade" class="act-btn gold">${aJadeCost} Ngọc</button>
+            </div>
+          </div>`;
+        document.getElementById('btnUpArtsGold').onclick = () => {
+          if (save.gold < aCost) return;
+          save.gold -= aCost;
+          save.artsMastery = (save.artsMastery || 0) + 1;
+          persistLocalSave(); renderMainPanel(); updateUiLive();
+        };
+        document.getElementById('btnUpArtsJade').onclick = () => {
+          if (save.jade < aJadeCost) return;
+          save.jade -= aJadeCost;
+          save.artsMastery = (save.artsMastery || 0) + 2;
+          persistLocalSave(); renderMainPanel(); updateUiLive();
+        };
+      } else if (statsTab === 'title') {
+        const tLv = save.titleLevel || 0;
+        const tCostJade = 25 + tLv * 10;
+        body.innerHTML = `
+          <div class="card bt-card" style="margin-bottom:7px">
+            <div class="card-info">
+              <div class="card-title c-amber">Danh Hiệu Hiện Tại: ${currentTitleName()}</div>
+              <div class="card-sub">Khuếch đại ×${titleMult().toFixed(2)} Sát Thương, Linh Thạch & Linh Khí • Cấp 3/6/9/12/15 mở bậc danh hiệu mới</div>
+            </div>
+            <button id="btnUpTitle" class="act-btn gold">Thăng (${tCostJade} Ngọc)</button>
+          </div>
+          <div class="grid-2">
+            ${TITLE_RANKS.map((tName, idx) => {
+              const reqLv = idx * 3;
+              const unlocked = tLv >= reqLv;
+              return `<div class="card ${unlocked ? '' : 'locked-card'}">
+                <div class="card-info">
+                  <div class="card-title c-purple">${tName}</div>
+                  <div class="card-sub">${unlocked ? 'Đã đạt mốc danh hiệu' : `Cần Cấp Danh Hiệu ${reqLv}`}</div>
+                </div>
+                <span class="tier-badge ${unlocked ? 'open' : 'closed'}">${unlocked ? 'Mở' : `Cấp ${reqLv}`}</span>
+              </div>`;
+            }).join('')}
+          </div>`;
+        document.getElementById('btnUpTitle').onclick = () => {
+          if (save.jade < tCostJade) return;
+          save.jade -= tCostJade;
+          save.titleLevel = (save.titleLevel || 0) + 1;
+          persistLocalSave(); renderMainPanel(); updateUiLive();
+        };
       } else {
         body.innerHTML = `<div class="amp-grid" id="ampGrid"></div>`;
       }
@@ -3301,6 +3454,17 @@
     renderMainPanel();
   };
 
+  document.getElementById('btnPrevWave').onclick = () => {
+    if (save.wave <= 1) {
+      rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: 'Đang ở Wave 1', life: 1.2, color: '#fca5a5', big: false });
+      return;
+    }
+    save.wave -= 1;
+    persistLocalSave();
+    restartWave();
+    updateUiLive();
+  };
+
   document.getElementById('btnQuickUpAll').onclick = () => {
     let bought = 0;
     for (const u of HEROES) {
@@ -3374,7 +3538,7 @@
   const modal = document.getElementById('settingsModal');
   document.getElementById('btnSettings').onclick = () => {
     const vt = document.getElementById('verTag');
-    if (vt) vt.textContent = 'v8.1 • Giới Hạn Tiềm Năng & Bảng Mới';
+    if (vt) vt.textContent = 'v8.3 • Tiềm Năng Suy Giảm, Căn Cốt, Học Nghệ & Danh Hiệu';
     modal.classList.add('open');
   };
   document.getElementById('btnCloseModal').onclick = () => modal.classList.remove('open');
@@ -3422,7 +3586,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = 'v8.1 • Giới Hạn Tiềm Năng & Bảng Mới';
+    document.getElementById('verTag').textContent = 'v8.3 • Tiềm Năng Suy Giảm, Căn Cốt, Học Nghệ & Danh Hiệu';
   }
 
   let bgmAudio = null;
