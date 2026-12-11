@@ -3,7 +3,19 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 49;
+  window.__CURRENT_GAME_VER__ = 50;
+  try {
+    localStorage.removeItem('tu_tien_override_html_v1');
+    if (window.indexedDB && indexedDB.deleteDatabase) {
+      indexedDB.deleteDatabase('tu_tien_updater_db');
+    }
+    if (window.caches && caches.keys) {
+      caches.keys().then(function(keys){ keys.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+    }
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function(regs){ regs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+    }
+  } catch (e) {}
   try {
     localStorage.removeItem('tu_tien_override_html_v1');
     if (window.indexedDB && indexedDB.deleteDatabase) {
@@ -30,7 +42,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v4.9</title>
+<title>Tu Tiên Thủ Tháp v5.0</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -676,7 +688,7 @@
       <div id="stJade" class="res-val c-teal">0</div>
     </div>
     <div class="res-pill">
-      <div class="res-label">Cảnh Giới</div>
+      <div id="stWorldLabel" class="res-label">Phàm Giới • 0/100</div>
       <div id="stRealm" class="res-val c-purple">Phàm Nhân</div>
     </div>
   </div>
@@ -693,9 +705,9 @@
       <input id="menuSearch" class="menu-search" type="search" placeholder="Tìm nhanh tướng, cổ vật, chỉ số, nhiệm vụ...">
       <div class="menu-quick-actions">
         <button id="btnQuickUpAll" class="q-btn gold">Nâng Đội Hình</button>
+        <button id="btnAutoArmy" class="q-btn">Auto: Tắt</button>
         <button id="btnQuickStats" class="q-btn cyan">Chỉ Số %</button>
         <button id="btnQuickUpload" class="q-btn">+ File</button>
-        <button id="btnApplyMenuUpdate" class="q-btn" style="display:none;background:#14532d;border-color:#4ade80;color:#dcfce7">Cập Nhật</button>
         <button id="btnClearSearch" class="q-btn" style="display:none">Xóa lọc</button>
       </div>
     </div>
@@ -748,11 +760,10 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v4.9)</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v5.0)</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
-    <button id="btnApplyPendingUpdate" class="act-btn green" style="display:none">Cập Nhật Bản Game Vừa Đẩy</button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
       <button id="btnBgmToggle" class="act-btn" style="display:none">Nhạc nền: Bật</button>
       <button id="btnExportSave" class="act-btn">Xuất Save (.json)</button>
@@ -830,7 +841,7 @@
   ];
 
   const HEROES = [
-    { id: 'de_tu_cung_thu', spriteId: 'de_tu_cung_thu', name: 'Đệ Tử Cung Thủ', role: 'Cung thủ khởi đầu', category: 'archer', baseCost: 1500, baseDmg: 7, interval: 0.92, color: '#a3e635', kind: 'arrow' },
+    { id: 'de_tu_cung_thu', spriteId: 'de_tu_cung_thu', name: 'Đệ Tử Cung Thủ', role: 'Cung thủ khởi đầu', category: 'archer', baseCost: 500, baseDmg: 28, interval: 0.78, color: '#a3e635', kind: 'arrow' },
     { id: 'kiem_tu', spriteId: 'kiem_tu', name: 'Kiếm Tu', role: 'Phi kiếm tầm trung', category: 'hero', baseCost: 8500, baseDmg: 17, interval: 0.90, color: '#7dd3fc', kind: 'slash' },
     { id: 'linh_tien_sat_thu', spriteId: 'linh_tien_sat_thu', name: 'Linh Tiễn Sát Thủ', role: 'Tên linh khí xuyên giáp', category: 'archer', baseCost: 38000, baseDmg: 40, interval: 0.84, color: '#2dd4bf', kind: 'arrow' },
     { id: 'phu_su', spriteId: 'phu_su', name: 'Phù Sư', role: 'Bùa chú nổ diện rộng', category: 'hero', baseCost: 170000, baseDmg: 95, interval: 1.45, color: '#fbbf24', kind: 'orb', ability: 'aoe' },
@@ -974,6 +985,7 @@
   let gameSpeed = 1;
   let autoSkill = true;
   let autoUpgradeTower = false;
+  let autoUpgradeArmy = false;
 
   function openSpriteDb() {
     return new Promise((resolve, reject) => {
@@ -1093,6 +1105,10 @@
       relics: { bell: 0, mirror: 0, cauldron: 0, orb: 0, sword_soul: 0, heaven_seal: 0, chaos_lotus: 0, dao_heart: 0 },
       quests: { wave: 0, kills: 0, castle: 0, realm: 0, level: 0 },
       btBonus: 0,
+      rebirthCount: 0,
+      worldIdx: 0,
+      rebirthPoints: 0,
+      boundlessCultLevel: 0,
       lastSavedAt: Date.now()
     };
   }
@@ -1148,6 +1164,10 @@
           level: Math.max(0, Number(qs.level) || 0)
         },
         btBonus: Math.min(0.3, Math.max(0, Number(r.btBonus) || 0)),
+        rebirthCount: Math.max(0, Number(r.rebirthCount) || 0),
+        worldIdx: Math.min(2, Math.max(0, Number(r.worldIdx) || 0)),
+        rebirthPoints: Math.max(0, Number(r.rebirthPoints) || 0),
+        boundlessCultLevel: Math.max(0, Number(r.boundlessCultLevel) || 0),
         lastSavedAt: Number(r.lastSavedAt) || Date.now()
       };
     } catch { return defaultSave(); }
@@ -1237,6 +1257,22 @@
     return (1 + save.stats.luk * 0.08) * relicResMult() * relicGoldExtraMult() * pillGold;
   }
 
+  const GREAT_WORLDS = ['Phàm Giới', 'Tiên Giới', 'Hoàng Giới'];
+  function currentWorldIndex() {
+    return Math.min(2, Math.floor((save.rebirthCount || 0) / 100));
+  }
+  function currentWorldName() {
+    const idx = currentWorldIndex();
+    const extraCycles = Math.max(0, Math.floor((save.rebirthCount || 0) / 100) - 2);
+    return extraCycles > 0 ? `${GREAT_WORLDS[idx]} +${extraCycles}` : GREAT_WORLDS[idx];
+  }
+  function worldPowerMult() {
+    const tiers = Math.floor((save.rebirthCount || 0) / 100);
+    return Math.pow(10, tiers);
+  }
+  function boundlessCultMult() {
+    return Math.pow(1.35, save.boundlessCultLevel || 0);
+  }
   function karmaGain(realm) { return Math.max(1, Math.floor(Math.pow(realm / REBIRTH_REALM_REQ, 1.5))); }
   function critChance() {
     const fury = rt.buffs.furyPill > 0 ? 15 : 0;
@@ -1245,29 +1281,30 @@
     return Math.min(85, save.critLevel * 1.8 + save.stats.luk * 0.4 + fury + wg + soul);
   }
   function critCost(level) { return 25000 * Math.pow(3.4, level); }
-  function xpForLevel(level) { return Math.floor(100 * Math.pow(1.62, level - 1)); }
-  function playerLevelDamageMult(level) { return 1 + (level - 1) * 0.04; }
+  function xpForLevel(level) { return Math.floor(45 * Math.pow(1.16, level - 1) + 12 * level); }
+  function playerLevelDamageMult(level) { return 1 + (level - 1) * 0.045; }
   function xpFromKill(wave, isBoss) {
     const imm = rt.buffs.immortal_qi > 0 ? 2.5 : 1;
-    return Math.max(1, Math.round((1.0 + wave * 0.35) * (isBoss ? 15 : 1) * intMult() * relicXpMult() * imm));
+    return Math.max(1, Math.round((1.5 + wave * 0.45) * (isBoss ? 16 : 1) * intMult() * relicXpMult() * boundlessCultMult() * imm));
   }
-  function castleMaxHp(level) { return 110 * Math.pow(1.35, level - 1) * towerEvoInfo(level).evoMult * vitMult(); }
-  function castleUpgradeCost(level) { return 900 * Math.pow(2.05, level - 1); }
-  function weaponCost(level) { return 2500 * Math.pow(3.8, level); }
-  function qiReq(realm) { return 1200 * Math.pow(5.2, realm) + 500 * realm * (realm + 1); }
+  function castleMaxHp(level) { return 120 * Math.pow(1.34, level - 1) * towerEvoInfo(level).evoMult * vitMult(); }
+  function castleUpgradeCost(level) { return 750 * Math.pow(1.92, level - 1); }
+  function weaponCost(level) { return 2000 * Math.pow(3.35, level); }
+  function qiReq(realm) { return 800 * Math.pow(3.4, realm) + 250 * realm * (realm + 1); }
   function breakthroughChance(realm) {
     const divBonus = rt.buffs.divine_break > 0 ? 0.15 : 0;
-    return Math.min(0.92, Math.max(0.10, 0.85 - realm * 0.05) + (save.btBonus || 0) + divBonus);
+    return Math.min(0.92, Math.max(0.12, 0.88 - realm * 0.045) + (save.btBonus || 0) + divBonus);
   }
   function qiPerSecond() {
     const pillQi = (rt.buffs.qiPill > 0 ? 2.0 : 1) * (rt.buffs.immortal_qi > 0 ? 3.5 : 1);
-    return 0.5 * Math.pow(1.75, save.realm) * (1 + save.wave * 0.04) * intMult() * relicResMult() * pillQi;
+    return 1.2 * Math.pow(1.95, save.realm) * (1 + save.wave * 0.05) * intMult() * relicResMult() * boundlessCultMult() * pillQi;
   }
 
   function heroCostSingle(def, level) {
     if (level === 0) return def.baseCost;
-    const starPenalty = Math.pow(1.24, Math.floor(level / 25));
-    return def.baseCost * Math.pow(1.42, level) * starPenalty;
+    const growth = level <= 10 ? 1.24 : 1.38;
+    const starPenalty = Math.pow(1.22, Math.floor(level / 25));
+    return def.baseCost * Math.pow(growth, level) * starPenalty;
   }
   function heroCostBulk(def, level, count) {
     let total = 0, lv = level;
@@ -1285,7 +1322,8 @@
   }
 
   function heroDamage(def, level) {
-    const mult = Math.pow(1.15, Math.max(0, level - 1));
+    const mult = Math.pow(1.18, Math.max(0, level - 1));
+    const earlyBoost = save.wave <= 6 ? 1.45 : 1;
     const evoMult = Math.pow(1.7, unitEvoStars(level));
     const towerMult = towerEvoInfo(save.castleLevel).evoMult;
     const realmMult = Math.pow(1.65, save.realm);
@@ -1294,7 +1332,7 @@
     const pillDmg = (rt.buffs.furyPill > 0 ? 1.8 : 1) * (rt.buffs.war_god_pill > 0 ? 2.6 : 1);
     let aura = 1;
     if (def.ability !== 'aura') aura = 1 + (save.heroes['cam_su'] || 0) * 0.012;
-    return def.baseDmg * mult * evoMult * towerMult * realmMult * weaponMult * karma * playerLevelDamageMult(save.level) * strMult() * relicDmgMult() * pillDmg * aura;
+    return def.baseDmg * mult * earlyBoost * evoMult * towerMult * realmMult * weaponMult * karma * worldPowerMult() * boundlessCultMult() * playerLevelDamageMult(save.level) * strMult() * relicDmgMult() * pillDmg * aura;
   }
 
   function bestHeroDmg() {
@@ -1307,18 +1345,23 @@
   }
 
   function monsterStats(wave) {
+    const waveMult = Math.pow(1.05, Math.max(0, wave - 1));
+    const earlyHp = wave <= 6 ? (22 + wave * 10) : (36 * waveMult + 12 * wave);
+    const earlyGold = wave <= 6 ? (24 + wave * 10) : (8.0 * waveMult + 3.0);
+    const earlyQi = wave <= 6 ? (3.5 + wave * 1.2) : (1.8 + wave * 0.55);
+    const earlyTouch = wave <= 6 ? (3.0 + wave * 1.0) : (5.0 * Math.pow(1.05, Math.max(0, wave - 1)) + wave * 0.4);
     return {
-      hp: 65 * Math.pow(1.27, wave - 1) + 25 * wave,
-      gold: (5.5 * Math.pow(1.065, wave - 1) + 1.5) * lukGoldMult(),
-      qi: (1.0 + wave * 0.45) * intMult() * relicResMult(),
-      touch: 8.5 * Math.pow(1.16, wave - 1),
-      speed: 30 + Math.min(44, wave * 0.55)
+      hp: earlyHp,
+      gold: earlyGold * lukGoldMult(),
+      qi: earlyQi * intMult() * relicResMult(),
+      touch: earlyTouch,
+      speed: (25 + Math.min(32, wave * 0.35)) * (wave <= 8 ? 0.88 : 1)
     };
   }
 
   function bossStats(wave) {
     const s = monsterStats(wave);
-    return { hp: s.hp * 24, gold: s.gold * 16, qi: s.qi * 16, touch: s.touch * 3.8, speed: s.speed * 0.68 };
+    return { hp: s.hp * 10, gold: s.gold * 22, qi: s.qi * 22, touch: s.touch * 2.5, speed: s.speed * 0.68 };
   }
 
   function healerStats(wave) {
@@ -1530,6 +1573,17 @@
         save.gold -= cCost;
         save.castleLevel += 1;
         syncCastleHp();
+      }
+    }
+
+    if (autoUpgradeArmy) {
+      for (const u of HEROES) {
+        const lv = save.heroes[u.id] || 0;
+        const cost = heroCostSingle(u, lv);
+        if (save.gold >= cost) {
+          save.gold -= cost;
+          save.heroes[u.id] = lv + 1;
+        }
       }
     }
 
@@ -1986,6 +2040,13 @@
 
   const buffBar = document.getElementById('buffBar');
   const skillDock = document.getElementById('skillDock');
+  document.querySelectorAll('.app').forEach((el, idx) => { if (idx > 0) el.remove(); });
+  document.querySelectorAll('.menu-dock').forEach((el, idx) => { if (idx > 0) el.remove(); });
+  const __seenIds = new Set();
+  document.querySelectorAll('[id]').forEach((el) => {
+    if (__seenIds.has(el.id)) el.remove();
+    else __seenIds.add(el.id);
+  });
   const dom = {
     mainPanel: document.getElementById('mainPanel'),
     menuDock: document.querySelector('.menu-dock'),
@@ -2182,13 +2243,20 @@
             </div>
             <button id="actCrit" class="act-btn"></button>
           </div>
+          <div class="card" style="border-color:#38bdf8;background:#08192c">
+            <div class="card-info">
+              <div id="cultBoundlessTitle" class="card-title c-sky"></div>
+              <div id="cultBoundlessSub" class="card-sub"></div>
+            </div>
+            <button id="actBoundless" class="act-btn primary">Nâng</button>
+          </div>
         </div>
-        <div id="rebirthCard" class="card" style="margin-top:7px;border-color:#f59e0b;background:#2b1605;display:${canRebirth ? 'flex' : 'none'}">
+        <div id="rebirthCard" class="card" style="margin-top:7px;border-color:#f59e0b;background:#2b1605;display:flex">
           <div class="card-info">
             <div id="cultRebirthTitle" class="card-title c-amber"></div>
             <div id="cultRebirthSub" class="card-sub"></div>
           </div>
-          <button id="actRebirth" class="act-btn gold">Chuyển Sinh</button>
+          <button id="actRebirth" class="act-btn gold">Tái Sinh</button>
         </div>`;
 
       document.getElementById('actBt').onclick = () => {
@@ -2222,18 +2290,35 @@
         if (save.gold < crCost) return;
         save.gold -= crCost; save.critLevel += 1; persistLocalSave(); updateUiLive();
       };
+      document.getElementById('actBoundless').onclick = () => {
+        if ((save.rebirthPoints || 0) <= 0) return;
+        save.rebirthPoints -= 1;
+        save.boundlessCultLevel = (save.boundlessCultLevel || 0) + 1;
+        persistLocalSave(); updateUiLive();
+      };
       document.getElementById('actRebirth').onclick = () => {
         if (save.realm < REBIRTH_REALM_REQ) return;
         const gain = karmaGain(save.realm);
+        const nextRebirthCount = (save.rebirthCount || 0) + 1;
+        const nextWorldIdx = Math.min(2, Math.floor(nextRebirthCount / 100));
+        const prevWorldIdx = currentWorldIndex();
         save = {
           ...defaultSave(),
           karma: save.karma + gain,
+          rebirthCount: nextRebirthCount,
+          worldIdx: nextWorldIdx,
+          rebirthPoints: (save.rebirthPoints || 0) + 1,
+          boundlessCultLevel: save.boundlessCultLevel || 0,
           jade: save.jade,
           relics: { ...save.relics },
           quests: { ...save.quests },
           bestWave: save.bestWave,
           totalKills: save.totalKills
         };
+        if (nextWorldIdx > prevWorldIdx) {
+          rt.breakthroughMsg = { text: `THĂNG ${GREAT_WORLDS[nextWorldIdx].toUpperCase()} — SỨC MẠNH ×10!`, life: 3.5, good: true };
+          rt.realmFlash = 2.0;
+        }
         persistLocalSave(); restartWave(); updateUiLive();
       };
       updateMainPanelLive();
@@ -2483,7 +2568,7 @@
       const rDmgMult = Math.pow(1.65, save.realm);
       const rQiRate = qiPerSecond();
       document.getElementById('cultCharTitle').textContent = `Nhân Vật Tu Tiên • ${rName} (Lv.${save.level})`;
-      document.getElementById('cultCharSub').textContent = `Cảnh giới bậc ${save.realm + 1} • Tụ Linh Khí: +${fmt(rQiRate)}/s • Công Đức: ${save.karma}`;
+      document.getElementById('cultCharSub').textContent = `Cảnh giới bậc ${save.realm + 1} • Tái Sinh: ${save.rebirthCount || 0} (${currentWorldName()} ×${fmt(worldPowerMult())}) • Công Đức: ${save.karma}`;
       document.getElementById('cultCharBuff').textContent = `Cảnh giới khuếch đại sát thương: ×${rDmgMult >= 1000 ? fmt(rDmgMult) : rDmgMult.toFixed(2)}`;
 
       const rCanvas = document.getElementById('realmHeroCanvas');
@@ -2533,10 +2618,33 @@
       actCrit.disabled = save.gold < crCost;
 
       const rbCard = document.getElementById('rebirthCard');
-      rbCard.style.display = canRebirth ? 'flex' : 'none';
-      if (canRebirth) {
-        document.getElementById('cultRebirthTitle').textContent = `Luân Hồi Chuyển Sinh (Công Đức: ${save.karma})`;
-        document.getElementById('cultRebirthSub').textContent = `Nhận +${karmaGain(save.realm)} Công Đức (giữ nguyên Tiên Ngọc & Cổ Vật)`;
+      if (rbCard) rbCard.style.display = 'flex';
+      const bLv = save.boundlessCultLevel || 0;
+      const bPts = save.rebirthPoints || 0;
+      const bEl = document.getElementById('cultBoundlessTitle');
+      if (bEl) {
+        bEl.textContent = `Vô Phẩm Tu Luyện (Cấp ${bLv})`;
+        document.getElementById('cultBoundlessSub').textContent = `Điểm Tái Sinh: ${bPts} • ×${boundlessCultMult().toFixed(2)} DMG/Khí/XP`;
+        const bBtn = document.getElementById('actBoundless');
+        bBtn.textContent = bPts > 0 ? `Nâng (${bPts})` : '0 Điểm';
+        bBtn.disabled = bPts <= 0;
+      }
+      const wCycle = (save.rebirthCount || 0) % 100;
+      const wMult = worldPowerMult();
+      const rbTitle = document.getElementById('cultRebirthTitle');
+      const rbSub = document.getElementById('cultRebirthSub');
+      const rbBtn = document.getElementById('actRebirth');
+      if (rbTitle && rbSub && rbBtn) {
+        rbTitle.textContent = `Tái Sinh • ${currentWorldName()} (${wCycle}/100 • ×${fmt(wMult)})`;
+        if (canRebirth) {
+          rbSub.textContent = `Sẵn sàng! +1 Điểm Tái Sinh & +${karmaGain(save.realm)} Công Đức • 100 lần sang thế giới ×10`;
+          rbBtn.textContent = 'Tái Sinh';
+          rbBtn.disabled = false;
+        } else {
+          rbSub.textContent = `Cần Cảnh Giới bậc ${REBIRTH_REALM_REQ} (hiện bậc ${save.realm}) • Đủ 100 lần sang thế giới ×10`;
+          rbBtn.textContent = `${save.realm}/${REBIRTH_REALM_REQ}`;
+          rbBtn.disabled = true;
+        }
       }
       return;
     }
@@ -2730,6 +2838,9 @@
     document.getElementById('stQiLabel').textContent = `Linh Khí (+${fmt(qiPerSecond())}/s)`;
     document.getElementById('stQi').textContent = `${fmt(save.qi)} / ${fmt(reqQi)}`;
     document.getElementById('stJade').textContent = fmt(save.jade);
+    save.worldIdx = currentWorldIndex();
+    const cyclePos = (save.rebirthCount || 0) % 100;
+    document.getElementById('stWorldLabel').textContent = `${currentWorldName()} • ${cyclePos}/100`;
     document.getElementById('stRealm').textContent = realmName(save.realm);
 
     const badge = document.getElementById('badgeLv');
@@ -2755,7 +2866,7 @@
     const towerInfo = towerEvoInfo(save.castleLevel);
     const pillDmg = (rt.buffs.furyPill > 0 ? 1.8 : 1) * (rt.buffs.war_god_pill > 0 ? 2.6 : 1);
     const auraM = 1 + (save.heroes['cam_su'] || 0) * 0.012;
-    const totalDmgM = towerInfo.evoMult * Math.pow(1.65, save.realm) * Math.pow(1.26, save.weaponLevel) * Math.pow(1.20, save.karma) * playerLevelDamageMult(save.level) * strMult() * relicDmgMult() * auraM * pillDmg;
+    const totalDmgM = towerInfo.evoMult * Math.pow(1.65, save.realm) * Math.pow(1.26, save.weaponLevel) * Math.pow(1.20, save.karma) * worldPowerMult() * boundlessCultMult() * playerLevelDamageMult(save.level) * strMult() * relicDmgMult() * auraM * pillDmg;
 
     const sumDmg = document.getElementById('sumDmg');
     if (sumDmg) sumDmg.textContent = `×${totalDmgM >= 1000 ? fmt(totalDmgM) : totalDmgM.toFixed(2)}`;
@@ -2830,10 +2941,9 @@
   document.getElementById('btnQuickUpAll').onclick = () => {
     let bought = 0;
     for (const u of HEROES) {
-      for (let step = 0; step < 5; step++) {
-        const lv = save.heroes[u.id] || 0;
-        const cost = heroCostSingle(u, lv);
-        if (save.gold < cost) break;
+      const lv = save.heroes[u.id] || 0;
+      const cost = heroCostSingle(u, lv);
+      if (save.gold >= cost) {
         save.gold -= cost;
         save.heroes[u.id] = lv + 1;
         bought += 1;
@@ -2842,7 +2952,16 @@
     if (bought > 0) {
       persistLocalSave();
       updateUiLive();
+      rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: `Đã nâng ${bought} đơn vị đội hình`, life: 1.4, color: '#4ade80', big: false });
+    } else {
+      rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: 'Chưa đủ Linh Thạch nâng thêm', life: 1.2, color: '#fca5a5', big: false });
     }
+  };
+
+  document.getElementById('btnAutoArmy').onclick = (e) => {
+    autoUpgradeArmy = !autoUpgradeArmy;
+    e.target.textContent = `Auto Nâng: ${autoUpgradeArmy ? 'Bật' : 'Tắt'}`;
+    e.target.classList.toggle('active', autoUpgradeArmy);
   };
 
   document.getElementById('btnQuickStats').onclick = () => {
@@ -2930,7 +3049,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = '(v4.9 • Cập nhật trực tiếp)';
+    document.getElementById('verTag').textContent = '(v5.0)';
   }
 
   let bgmAudio = null;
@@ -3115,11 +3234,7 @@
 
     await refreshVaultUi();
     if (htmlToBoot) {
-      const mBtn = document.getElementById('btnApplyMenuUpdate');
-      const sBtn = document.getElementById('btnApplyPendingUpdate');
-      if (mBtn) mBtn.style.display = 'inline-block';
-      if (sBtn) sBtn.style.display = 'block';
-      alert('Đã tải file lên! Bấm nút "Cập Nhật" để áp dụng bản mới ngay (vẫn giữ nguyên dữ liệu chơi).');
+alert('Đã tải file lên! Bấm nút "Cập Nhật" để áp dụng bản mới ngay (vẫn giữ nguyên dữ liệu chơi).');
       return;
     }
     if (summary.length) alert('Đã xử lý:\n• ' + summary.join('\n• '));
@@ -3144,19 +3259,7 @@
     spriteCache = {}; hasCustomSprites = false; clearSpriteBlob();
     document.getElementById('btnClearSprite').style.display = 'none';
   };
-
-  async function applyStagedGameUpdate() {
-    persistLocalSave();
-    if (window.__PENDING_GAME_HTML__) {
-      await saveLocalUpdate(window.__PENDING_GAME_HTML__);
-    }
-    location.reload();
-  }
-
-  document.getElementById('btnApplyMenuUpdate').onclick = applyStagedGameUpdate;
-  document.getElementById('btnApplyPendingUpdate').onclick = applyStagedGameUpdate;
-
-  document.getElementById('btnReset').onclick = () => {
+document.getElementById('btnReset').onclick = () => {
     if (!confirm('Xóa toàn bộ tiến trình và chơi lại từ đầu?')) return;
     save = defaultSave(); persistLocalSave(); restartWave();
     modal.classList.remove('open'); updateUi();
