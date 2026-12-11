@@ -3,7 +3,13 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 47;
+  window.__CURRENT_GAME_VER__ = 48;
+  try {
+    localStorage.removeItem('tu_tien_override_html_v1');
+    if (window.indexedDB && indexedDB.deleteDatabase) {
+      indexedDB.deleteDatabase('tu_tien_updater_db');
+    }
+  } catch (e) {}
   try {
     var lsHtml = localStorage.getItem('tu_tien_override_html_v1');
     if (lsHtml && typeof lsHtml === 'string' && lsHtml.length > 500) {
@@ -24,22 +30,27 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v4.7</title>
+<title>Tu Tiên Thủ Tháp v4.8</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
     background: #060a13;
+  }
+  body {
     color: #e2e8f0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
+    display: block;
     padding: 6px;
     user-select: none;
   }
   .app {
     width: 100%;
     max-width: 960px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -736,7 +747,7 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v4.7)</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v4.8)</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
@@ -2917,7 +2928,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = '(v4.7 • Cập nhật trực tiếp)';
+    document.getElementById('verTag').textContent = '(v4.8 • Cập nhật trực tiếp)';
   }
 
   let bgmAudio = null;
