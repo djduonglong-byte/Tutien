@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Grow Castle: Tu Tiên Vô Hạn</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #060a13;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 6px;
+    user-select: none;
+  }
+  .app {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title {
+    font-weight: 800;
+    font-size: 13px;
+    color: #fde047;
+    letter-spacing: 0.4px;
+  }
+  .badge-lv {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #4ade80;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .badge-lv.has-pts {
+    background: #14532d;
+    border-color: #4ade80;
+    color: #dcfce7;
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(74, 222, 128, 0); }
+  }
+  .toolbar { display: flex; gap: 5px; align-items: center; }
+  .mini-btn {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .mini-btn.danger { background: #3f151b; color: #fca5a5; border-color: #7f1d1d; }
+
+  .res-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .res-pill {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 9px;
+    padding: 5px 8px;
+    overflow: hidden;
+  }
+  .res-label { font-size: 10px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-val { font-size: 12px; font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-amber { color: #fcd34d; }
+  .c-yellow { color: #facc15; }
+  .c-sky { color: #38bdf8; }
+  .c-purple { color: #d8b4fe; }
+  .c-emerald { color: #34d399; }
+  .c-rose { color: #fda4af; }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    background: #080d1a;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .skill-dock {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .sk-chip {
+    position: relative;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 5px 4px;
+    text-align: center;
+    cursor: pointer;
+    color: #e2e8f0;
+    overflow: hidden;
+  }
+  .sk-chip:disabled { opacity: 0.42; cursor: default; }
+  .sk-chip .sk-short { font-size: 10px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sk-chip .sk-cd { font-size: 9px; color: #94a3b8; margin-top: 1px; }
+  .sk-chip .sk-bar {
+    position: absolute;
+    left: 0; bottom: 0; height: 2px;
+    background: #38bdf8;
+    transition: width 0.15s;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .nav-btn {
+    background: transparent;
+    color: #94a3b8;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-btn.active { background: #1e293b; color: #f8fafc; box-shadow: inset 0 0 0 1px #38bdf8; }
+  .nav-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .panel {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 9px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .sub-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .sub-btn {
+    background: #1e293b;
+    color: #94a3b8;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sub-btn.active { background: #38bdf8; color: #082f49; }
+
+  .units {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  @media (max-width: 780px) { .units { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .units { grid-template-columns: 1fr; } }
+  .unit-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: #060a13;
+    border: 1px solid #1e293b;
+    border-radius: 9px;
+    padding: 8px 9px;
+    text-align: left;
+    cursor: pointer;
+    color: #e2e8f0;
+  }
+  .unit-btn:hover:not(:disabled) { border-color: #f59e0b; }
+  .unit-btn:disabled { opacity: 0.45; cursor: default; }
+  .u-name { font-size: 12px; font-weight: 800; }
+  .u-meta { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+  .u-dmg { font-size: 11px; color: #34d399; margin-top: 2px; font-weight: 700; }
+  .u-star { color: #facc15; font-size: 10px; margin-left: 4px; }
+  .u-right { text-align: right; flex-shrink: 0; }
+  .u-cost { font-size: 12px; font-weight: 800; color: #facc15; }
+  .u-act { font-size: 10px; color: #64748b; margin-top: 2px; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: #060a13;
+    border: 1px solid #1e293b;
+    border-radius: 9px;
+    padding: 9px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .card.bt-card { background: #1e1036; border-color: #7e22ce; }
+  .card-info { min-width: 0; }
+  .card-title { font-size: 12px; font-weight: 800; }
+  .card-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .act-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .act-btn.primary { background: #0284c7; border-color: #38bdf8; }
+  .act-btn.purple { background: #7e22ce; border-color: #c084fc; }
+  .act-btn.gold { background: #a16207; border-color: #facc15; }
+  .act-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .stat-row {
+    background: #060a13;
+    border: 1px solid #1e293b;
+    border-radius: 9px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .stat-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .xp-box {
+    background: #060a13;
+    border: 1px solid #1e293b;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .xp-track {
+    height: 7px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 380px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .modal h3 { font-size: 14px; color: #fde047; }
+  .modal p { font-size: 12px; color: #94a3b8; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="title">TU TIÊN THỦ THÁP</div>
+      <button id="badgeLv" class="badge-lv">Lv.1</button>
+    </div>
+    <div class="toolbar">
+      <button id="btnSpeed" class="mini-btn">1×</button>
+      <button id="btnAutoSkill" class="mini-btn active">Auto Skill</button>
+      <button id="btnSettings" class="mini-btn">Cài đặt</button>
+    </div>
+  </div>
+
+  <div class="res-strip">
+    <div class="res-pill">
+      <div class="res-label">Đợt / Cao nhất</div>
+      <div id="stWave" class="res-val c-amber">1 / 1</div>
+    </div>
+    <div class="res-pill">
+      <div class="res-label">Linh Thạch</div>
+      <div id="stGold" class="res-val c-yellow">0</div>
+    </div>
+    <div class="res-pill">
+      <div id="stQiLabel" class="res-label">Linh Khí</div>
+      <div id="stQi" class="res-val c-sky">0 / 250</div>
+    </div>
+    <div class="res-pill">
+      <div class="res-label">Cảnh Giới</div>
+      <div id="stRealm" class="res-val c-purple">Phàm Nhân</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+  </div>
+
+  <div id="skillDock" class="skill-dock"></div>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" data-nav="army">Đội Hình</button>
+    <button class="nav-btn" data-nav="cultivate">Tu Luyện</button>
+    <button class="nav-btn" data-nav="stats">Tiềm Năng<span id="dotPts" class="nav-dot" style="display:none"></span></button>
+    <button class="nav-btn" data-nav="skills">Pháp Thuật</button>
+  </div>
+
+  <div id="mainPanel" class="panel"></div>
+</div>
+
+<div id="settingsModal" class="modal-bg">
+  <div class="modal">
+    <h3>Cài đặt & Tài nguyên</h3>
+    <p>Game chạy hoàn toàn tự động (Idle Tiến Hoá Vô Hạn). Bạn có thể nạp ảnh Sprite Sheet 1 lần duy nhất — hệ thống sẽ tự động tách nền xám để nhân vật & tháp trong suốt.</p>
+    <button id="btnSprite" class="act-btn primary">Nạp ảnh Sprite Sheet (Tự tách nền)</button>
+    <button id="btnClearSprite" class="act-btn" style="display:none">Gỡ ảnh Sprite (Dùng hình vẽ code)</button>
+    <button id="btnAutoBuy" class="act-btn">Tự động nâng Tháp: Tắt</button>
+    <button id="btnReset" class="mini-btn danger" style="padding:8px">Xóa dữ liệu & Chơi lại từ đầu</button>
+    <button id="btnCloseModal" class="act-btn">Đóng</button>
+    <input id="spriteInput" type="file" accept="image/*" style="display:none">
+  </div>
+</div>
+
+<script>
+(() => {
+  const CANVAS_W = 960;
+  const CANVAS_H = 540;
+  const GROUND_Y = 470;
+  const WALL_X = 220;
+  const HEROES_PER_ROW = 5;
+  const REBIRTH_REALM_REQ = 10;
+  const CRIT_MULT = 3;
+  const SAVE_KEY = 'grow_castle_tu_tien_evo_v2';
+
+  const TOWER_TIERS = [
+    { tier: 1, spriteId: 'tower_1', name: 'Sơ Nhập Đăng Tháp', main: '#854d0e', accent: '#a16207', glow: '#f59e0b' },
+    { tier: 2, spriteId: 'tower_2', name: 'Linh Thạch Tháp', main: '#475569', accent: '#10b981', glow: '#34d399' },
+    { tier: 3, spriteId: 'tower_3', name: 'Trận Pháp Tháp', main: '#1e3a5f', accent: '#f59e0b', glow: '#fbbf24' },
+    { tier: 4, spriteId: 'tower_4', name: 'Lôi Đình Tháp', main: '#334155', accent: '#38bdf8', glow: '#7dd3fc' },
+    { tier: 5, spriteId: 'tower_5', name: 'Luyện Đan Tháp', main: '#7c2d12', accent: '#f97316', glow: '#fb923c' },
+    { tier: 6, spriteId: 'tower_6', name: 'Kiếm Trận Tháp', main: '#475569', accent: '#7dd3fc', glow: '#bae6fd' },
+    { tier: 7, spriteId: 'tower_7', name: 'Ngũ Hành Tháp', main: '#312e81', accent: '#a855f7', glow: '#e879f9' },
+    { tier: 8, spriteId: 'tower_8', name: 'Long Hồn Tháp', main: '#065f46', accent: '#34d399', glow: '#6ee7b7' },
+    { tier: 9, spriteId: 'tower_9', name: 'Tiên Linh Bảo Tháp', main: '#b45309', accent: '#fde047', glow: '#fef08a' },
+    { tier: 10, spriteId: 'tower_10', name: 'Đế Vương Đạo Tháp', main: '#ca8a04', accent: '#fef08a', glow: '#ffffff' }
+  ];
+
+  const HEROES = [
+    { id: 'de_tu_cung_thu', spriteId: 'de_tu_cung_thu', name: 'Đệ Tử Cung Thủ', role: 'Cung thủ khởi đầu', category: 'archer', baseCost: 120, baseDmg: 8, interval: 0.85, color: '#a3e635', kind: 'arrow' },
+    { id: 'kiem_tu', spriteId: 'kiem_tu', name: 'Kiếm Tu', role: 'Phi kiếm tầm trung', category: 'hero', baseCost: 480, baseDmg: 22, interval: 0.85, color: '#7dd3fc', kind: 'slash' },
+    { id: 'linh_tien_sat_thu', spriteId: 'linh_tien_sat_thu', name: 'Linh Tiễn Sát Thủ', role: 'Tên linh khí xuyên giáp', category: 'archer', baseCost: 1600, baseDmg: 58, interval: 0.78, color: '#2dd4bf', kind: 'arrow' },
+    { id: 'phu_su', spriteId: 'phu_su', name: 'Phù Sư', role: 'Bùa chú nổ diện rộng', category: 'hero', baseCost: 5000, baseDmg: 145, interval: 1.35, color: '#fbbf24', kind: 'orb', ability: 'aoe' },
+    { id: 'than_tien_thu', spriteId: 'than_tien_thu', name: 'Thần Tiễn Thủ', role: 'Nỏ thần bắn nhanh', category: 'archer', baseCost: 16000, baseDmg: 360, interval: 0.72, color: '#4ade80', kind: 'arrow' },
+    { id: 'doc_co_kiem_si', spriteId: 'doc_co_kiem_si', name: 'Độc Cô Kiếm Sĩ', role: 'Đơn mục tiêu chí mạng', category: 'hero', baseCost: 48000, baseDmg: 900, interval: 0.88, color: '#f87171', kind: 'slash', ability: 'crit' },
+    { id: 'than_co_lien_chau_no', spriteId: 'than_co_lien_chau_no', name: 'Thần Cơ Liên Châu Nỏ', role: 'Tháp nỏ bắn liên thanh', category: 'turret', baseCost: 140000, baseDmg: 2100, interval: 0.62, color: '#f59e0b', kind: 'arrow' },
+    { id: 'hoa_linh_phap_su', spriteId: 'hoa_linh_phap_su', name: 'Hỏa Linh Pháp Sư', role: 'Hỏa cầu thiêu đốt AoE', category: 'hero', baseCost: 420000, baseDmg: 5600, interval: 1.45, color: '#fb923c', kind: 'orb', ability: 'aoe' },
+    { id: 'dan_su', spriteId: 'dan_su', name: 'Đan Sư', role: 'Hồi máu tháp liên tục', category: 'hero', baseCost: 1200000, baseDmg: 13000, interval: 1.7, color: '#86efac', kind: 'orb', ability: 'heal' },
+    { id: 'linh_thach_phao', spriteId: 'linh_thach_phao', name: 'Linh Thạch Pháo', role: 'Pháo nổ linh thạch AoE', category: 'turret', baseCost: 3500000, baseDmg: 34000, interval: 1.55, color: '#34d399', kind: 'orb', ability: 'aoe' },
+    { id: 'cam_su', spriteId: 'cam_su', name: 'Cầm Sư', role: 'Toàn đội +2% sát thương/cấp', category: 'hero', baseCost: 10000000, baseDmg: 78000, interval: 1.65, color: '#fde68a', kind: 'bolt', ability: 'aura' },
+    { id: 'thu_than_su', spriteId: 'thu_than_su', name: 'Thú Thần Sư', role: 'Linh thú cào xé', category: 'hero', baseCost: 28000000, baseDmg: 190000, interval: 0.95, color: '#fdba74', kind: 'claw' },
+    { id: 'bang_ma_nu', spriteId: 'bang_ma_nu', name: 'Băng Ma Nữ', role: 'Làm chậm toàn bộ quái', category: 'hero', baseCost: 80000000, baseDmg: 460000, interval: 1.55, color: '#67e8f9', kind: 'orb', ability: 'slow' },
+    { id: 'kiem_tran_linh_phao', spriteId: 'kiem_tran_linh_phao', name: 'Kiếm Trận Linh Pháo', role: 'Bắn luồng kiếm khí', category: 'turret', baseCost: 230000000, baseDmg: 1200000, interval: 1.15, color: '#38bdf8', kind: 'slash' },
+    { id: 'kim_cang_ho_phap', spriteId: 'kim_cang_ho_phap', name: 'Kim Cang Hộ Pháp', role: 'Tạo khiên bảo vệ tháp', category: 'hero', baseCost: 650000000, baseDmg: 2900000, interval: 1.45, color: '#facc15', kind: 'slash', ability: 'shield' },
+    { id: 'am_anh_thich_khach', spriteId: 'am_anh_thich_khach', name: 'Ám Ảnh Thích Khách', role: 'Sát thủ bạo kích cao', category: 'hero', baseCost: 1900000000, baseDmg: 7400000, interval: 0.68, color: '#c084fc', kind: 'claw', ability: 'crit' },
+    { id: 'loi_hoa_phao', spriteId: 'loi_hoa_phao', name: 'Lôi Hỏa Pháo', role: 'Đại pháo lôi hỏa AoE', category: 'turret', baseCost: 5500000000, baseDmg: 19000000, interval: 1.75, color: '#f97316', kind: 'bolt', ability: 'aoe' },
+    { id: 'loi_than_kiem_khach', spriteId: 'loi_than_kiem_khach', name: 'Lôi Thần Kiếm Khách', role: 'Kiếm lôi giật điện', category: 'hero', baseCost: 16000000000, baseDmg: 49000000, interval: 1.05, color: '#93c5fd', kind: 'bolt' },
+    { id: 'tien_nhan_truong_lao', spriteId: 'tien_nhan_truong_lao', name: 'Tiên Nhân Trưởng Lão', role: 'Giảm hồi chiêu kỹ năng', category: 'hero', baseCost: 48000000000, baseDmg: 125000000, interval: 1.55, color: '#fef08a', kind: 'orb', ability: 'cdr' },
+    { id: 'doc_co_kiem_ma', spriteId: 'doc_co_kiem_ma', name: 'Độc Cô Kiếm Ma', role: 'Ma kiếm cuồng sát', category: 'hero', baseCost: 140000000000, baseDmg: 330000000, interval: 0.85, color: '#ef4444', kind: 'slash', ability: 'crit' },
+    { id: 'tien_tu_hoa_linh', spriteId: 'tien_tu_hoa_linh', name: 'Tiên Tử Hoa Linh', role: 'Hồi máu & buff khiên', category: 'hero', baseCost: 420000000000, baseDmg: 860000000, interval: 1.45, color: '#f472b6', kind: 'orb', ability: 'heal' },
+    { id: 'ngu_hanh_than_phao', spriteId: 'ngu_hanh_than_phao', name: 'Ngũ Hành Thần Pháo', role: 'Chùm nguyên tố hủy diệt', category: 'turret', baseCost: 1300000000000, baseDmg: 2400000000, interval: 1.45, color: '#a855f7', kind: 'bolt', ability: 'aoe' },
+    { id: 'chi_ton_tien_de', spriteId: 'chi_ton_tien_de', name: 'Chí Tôn Tiên Đế', role: 'Thiên phạt tối thượng', category: 'hero', baseCost: 4000000000000, baseDmg: 7500000000, interval: 1.15, color: '#fde047', kind: 'bolt', ability: 'aoe' }
+  ];
+
+  const SKILLS = [
+    { id: 'van_kiem_quy_tong', short: 'Vạn Kiếm', name: 'Vạn Kiếm Quy Tông', desc: 'Mưa kiếm quét toàn bộ quái (12× sát thương)', cd: 24, unlockRealm: 0, color: '#7dd3fc' },
+    { id: 'thien_loi_kiep', short: 'Thiên Lôi', name: 'Thiên Lôi Kiếp', desc: 'Lôi phạt chí mạng quái dẫn đầu (28× sát thương)', cd: 34, unlockRealm: 1, color: '#e4e4e7' },
+    { id: 'hoa_phuong_lieu_nguyen', short: 'Hỏa Phượng', name: 'Hỏa Phượng Liêu Nguyên', desc: 'Thiêu rụi toàn bộ quái (18× sát thương)', cd: 44, unlockRealm: 2, color: '#fb923c' },
+    { id: 'ngu_hanh_ho_the', short: 'Hộ Thể', name: 'Ngũ Hành Hộ Thể', desc: 'Tạo khiên 60% HP tối đa và hồi 30% HP tháp', cd: 48, unlockRealm: 3, color: '#facc15' },
+    { id: 'cuu_thien_huyen_bang', short: 'Huyền Băng', name: 'Cửu Thiên Huyền Băng', desc: 'Đóng băng toàn bộ quái trong 6 giây', cd: 62, unlockRealm: 4, color: '#67e8f9' },
+    { id: 'thai_cuc_tran', short: 'Thái Cực', name: 'Thái Cực Trận', desc: 'Làm chậm quái & nhận ×3 Linh Thạch trong 15s', cd: 72, unlockRealm: 5, color: '#c4b5fd' },
+    { id: 'linh_phu_chan_thien', short: 'Linh Phù', name: 'Linh Phù Chấn Thiên', desc: 'Choáng 4s & nổ 16× sát thương toàn bản đồ', cd: 78, unlockRealm: 6, color: '#fde047' }
+  ];
+
+  const STAT_DEFS = [
+    { key: 'str', name: 'Công Lực', color: '#f87171', desc: '+8% toàn bộ sát thương mỗi điểm' },
+    { key: 'int', name: 'Linh Căn', color: '#38bdf8', desc: '+12% tốc độ tụ Linh Khí & Kinh Nghiệm' },
+    { key: 'agi', name: 'Thân Pháp', color: '#4ade80', desc: '+2.5% tốc độ đánh toàn đội & giảm hồi chiêu' },
+    { key: 'vit', name: 'Khí Huyết', color: '#fbbf24', desc: '+15% Máu tối đa & hồi máu Tháp' },
+    { key: 'luk', name: 'Cơ Duyên', color: '#c084fc', desc: '+10% Linh Thạch rơi & +0.5% Bạo Kích' }
+  ];
+
+  const SPRITE_ATLAS = {
+    tower_1: { x: 0.025, y: 0.140, w: 0.092, h: 0.215 },
+    tower_2: { x: 0.120, y: 0.140, w: 0.092, h: 0.215 },
+    tower_3: { x: 0.215, y: 0.140, w: 0.092, h: 0.215 },
+    tower_4: { x: 0.310, y: 0.140, w: 0.092, h: 0.215 },
+    tower_5: { x: 0.405, y: 0.140, w: 0.092, h: 0.215 },
+    tower_6: { x: 0.500, y: 0.140, w: 0.092, h: 0.215 },
+    tower_7: { x: 0.595, y: 0.140, w: 0.092, h: 0.215 },
+    tower_8: { x: 0.690, y: 0.140, w: 0.092, h: 0.215 },
+    tower_9: { x: 0.785, y: 0.140, w: 0.092, h: 0.215 },
+    tower_10: { x: 0.878, y: 0.100, w: 0.100, h: 0.255 },
+    kiem_tu: { x: 0.026, y: 0.475, w: 0.080, h: 0.106 },
+    phu_su: { x: 0.113, y: 0.475, w: 0.080, h: 0.106 },
+    doc_co_kiem_si: { x: 0.200, y: 0.475, w: 0.080, h: 0.106 },
+    hoa_linh_phap_su: { x: 0.287, y: 0.475, w: 0.080, h: 0.106 },
+    dan_su: { x: 0.374, y: 0.475, w: 0.080, h: 0.106 },
+    cam_su: { x: 0.461, y: 0.475, w: 0.080, h: 0.106 },
+    thu_than_su: { x: 0.548, y: 0.475, w: 0.080, h: 0.106 },
+    bang_ma_nu: { x: 0.635, y: 0.475, w: 0.080, h: 0.106 },
+    kim_cang_ho_phap: { x: 0.722, y: 0.475, w: 0.080, h: 0.106 },
+    am_anh_thich_khach: { x: 0.809, y: 0.475, w: 0.080, h: 0.106 },
+    loi_than_kiem_khach: { x: 0.896, y: 0.475, w: 0.080, h: 0.106 },
+    tien_nhan_truong_lao: { x: 0.113, y: 0.622, w: 0.080, h: 0.108 },
+    doc_co_kiem_ma: { x: 0.200, y: 0.622, w: 0.080, h: 0.108 },
+    tien_tu_hoa_linh: { x: 0.287, y: 0.622, w: 0.080, h: 0.108 },
+    chi_ton_tien_de: { x: 0.374, y: 0.622, w: 0.080, h: 0.108 },
+    de_tu_cung_thu: { x: 0.025, y: 0.832, w: 0.056, h: 0.092 },
+    linh_tien_sat_thu: { x: 0.084, y: 0.832, w: 0.056, h: 0.092 },
+    than_tien_thu: { x: 0.143, y: 0.832, w: 0.056, h: 0.092 },
+    than_co_lien_chau_no: { x: 0.202, y: 0.832, w: 0.056, h: 0.092 },
+    linh_thach_phao: { x: 0.261, y: 0.832, w: 0.056, h: 0.092 },
+    kiem_tran_linh_phao: { x: 0.320, y: 0.832, w: 0.056, h: 0.092 },
+    loi_hoa_phao: { x: 0.379, y: 0.832, w: 0.056, h: 0.092 },
+    ngu_hanh_than_phao: { x: 0.438, y: 0.832, w: 0.056, h: 0.092 },
+    van_kiem_quy_tong: { x: 0.526, y: 0.832, w: 0.060, h: 0.092 },
+    thien_loi_kiep: { x: 0.590, y: 0.832, w: 0.060, h: 0.092 },
+    hoa_phuong_lieu_nguyen: { x: 0.654, y: 0.832, w: 0.060, h: 0.092 },
+    ngu_hanh_ho_the: { x: 0.718, y: 0.832, w: 0.060, h: 0.092 },
+    cuu_thien_huyen_bang: { x: 0.782, y: 0.832, w: 0.060, h: 0.092 },
+    thai_cuc_tran: { x: 0.846, y: 0.832, w: 0.060, h: 0.092 },
+    linh_phu_chan_thien: { x: 0.910, y: 0.832, w: 0.060, h: 0.092 }
+  };
+
+  const REALMS = [
+    'Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh',
+    'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp',
+    'Tiên Nhân', 'Chân Tiên', 'Kim Tiên', 'Thiên Tiên', 'Đại La Kim Tiên',
+    'Tiên Vương', 'Tiên Đế', 'Thánh Nhân', 'Chuẩn Thánh', 'Hỗn Nguyên Thánh'
+  ];
+
+  const BOSS_KINDS = ['warlord', 'behemoth', 'lich', 'necromancer'];
+  const BOSS_NAMES = { warlord: 'Yêu Vương', behemoth: 'Cự Thú', lich: 'Huyết Ma Tôn', necromancer: 'Tử Linh Sư' };
+
+  let spriteCache = {};
+  let hasCustomSprites = false;
+  let activeNav = 'army';
+  let armyFilter = 'all';
+  let buyMult = 1;
+  let gameSpeed = 1;
+  let autoSkill = true;
+  let autoUpgradeTower = false;
+
+  function openSpriteDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('grow_castle_sprite_db_v2', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('assets');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveSpriteBlob(dataUrl) {
+    try {
+      const db = await openSpriteDb();
+      db.transaction('assets', 'readwrite').objectStore('assets').put(dataUrl, 'sheet');
+    } catch {}
+  }
+
+  async function loadSpriteBlob() {
+    try {
+      const db = await openSpriteDb();
+      return await new Promise((resolve) => {
+        const req = db.transaction('assets', 'readonly').objectStore('assets').get('sheet');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch { return null; }
+  }
+
+  async function clearSpriteBlob() {
+    try {
+      const db = await openSpriteDb();
+      db.transaction('assets', 'readwrite').objectStore('assets').delete('sheet');
+    } catch {}
+  }
+
+  function extractTransparentSprite(img, rect) {
+    const sx = Math.floor(rect.x * img.naturalWidth);
+    const sy = Math.floor(rect.y * img.naturalHeight);
+    const sw = Math.max(8, Math.floor(rect.w * img.naturalWidth));
+    const sh = Math.max(8, Math.floor(rect.h * img.naturalHeight));
+
+    const off = document.createElement('canvas');
+    off.width = sw;
+    off.height = sh;
+    const octx = off.getContext('2d', { willReadFrequently: true });
+    octx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    const imgData = octx.getImageData(0, 0, sw, sh);
+    const d = imgData.data;
+
+    const corners = [
+      0,
+      (sw - 1) * 4,
+      ((sh - 1) * sw) * 4,
+      ((sh - 1) * sw + (sw - 1)) * 4
+    ];
+    let bgR = 0, bgG = 0, bgB = 0;
+    for (const c of corners) { bgR += d[c]; bgG += d[c + 1]; bgB += d[c + 2]; }
+    bgR /= 4; bgG /= 4; bgB /= 4;
+
+    const visited = new Uint8Array(sw * sh);
+    const queue = new Int32Array(sw * sh);
+    let head = 0, tail = 0;
+
+    function isBgPixel(idx) {
+      const p = idx * 4;
+      const r = d[p], g = d[p + 1], b = d[p + 2];
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+      return (dist < 82 && maxC < 102 && (maxC - minC) < 46) || (dist < 48);
+    }
+
+    function pushIfBg(x, y) {
+      const idx = y * sw + x;
+      if (visited[idx]) return;
+      if (isBgPixel(idx)) {
+        visited[idx] = 1;
+        queue[tail++] = idx;
+      }
+    }
+
+    for (let x = 0; x < sw; x++) { pushIfBg(x, 0); pushIfBg(x, sh - 1); }
+    for (let y = 0; y < sh; y++) { pushIfBg(0, y); pushIfBg(sw - 1, y); }
+
+    while (head < tail) {
+      const idx = queue[head++];
+      d[idx * 4 + 3] = 0;
+      const x = idx % sw;
+      const y = (idx - x) / sw;
+      if (x > 0) pushIfBg(x - 1, y);
+      if (x < sw - 1) pushIfBg(x + 1, y);
+      if (y > 0) pushIfBg(x, y - 1);
+      if (y < sh - 1) pushIfBg(x, y + 1);
+    }
+
+    for (let y = 1; y < sh - 1; y++) {
+      for (let x = 1; x < sw - 1; x++) {
+        const idx = y * sw + x;
+        if (visited[idx]) continue;
+        if (visited[idx - 1] || visited[idx + 1] || visited[idx - sw] || visited[idx + sw]) {
+          const p = idx * 4;
+          const dist = Math.abs(d[p] - bgR) + Math.abs(d[p + 1] - bgG) + Math.abs(d[p + 2] - bgB);
+          if (dist < 110 && Math.max(d[p], d[p + 1], d[p + 2]) < 115) {
+            d[p + 3] = Math.min(d[p + 3], 70);
+          }
+        }
+      }
+    }
+
+    octx.putImageData(imgData, 0, 0);
+
+    let minX = sw, minY = sh, maxX = 0, maxY = 0;
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        if (d[(y * sw + x) * 4 + 3] > 25) {
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX <= minX || maxY <= minY) return off;
+
+    const tw = maxX - minX + 1;
+    const th = maxY - minY + 1;
+    const trimmed = document.createElement('canvas');
+    trimmed.width = tw;
+    trimmed.height = th;
+    trimmed.getContext('2d').drawImage(off, minX, minY, tw, th, 0, 0, tw, th);
+    return trimmed;
+  }
+
+  function applySpriteDataUrl(url) {
+    if (!url) return;
+    const img = new Image();
+    img.onload = () => {
+      const nextCache = {};
+      for (const [key, rect] of Object.entries(SPRITE_ATLAS)) {
+        nextCache[key] = extractTransparentSprite(img, rect);
+      }
+      spriteCache = nextCache;
+      hasCustomSprites = true;
+      document.getElementById('btnClearSprite').style.display = 'block';
+    };
+    img.src = url;
+  }
+
+  function defaultSave() {
+    return {
+      gold: 0, qi: 0, realm: 0, wave: 1, bestWave: 1,
+      castleLevel: 1, weaponLevel: 0,
+      heroes: { de_tu_cung_thu: 1 },
+      totalKills: 0, critLevel: 0, karma: 0,
+      xp: 0, level: 1, statPoints: 0,
+      stats: { str: 0, int: 0, agi: 0, vit: 0, luk: 0 }
+    };
+  }
+
+  function loadLocalSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      const r = JSON.parse(raw);
+      const heroes = (r.heroes && typeof r.heroes === 'object') ? r.heroes : { de_tu_cung_thu: 1 };
+      if (Object.values(heroes).every((v) => !v)) heroes.de_tu_cung_thu = 1;
+      const st = (r.stats && typeof r.stats === 'object') ? r.stats : {};
+      return {
+        gold: Number(r.gold) || 0,
+        qi: Number(r.qi) || 0,
+        realm: Number(r.realm) || 0,
+        wave: Math.max(1, Number(r.wave) || 1),
+        bestWave: Math.max(1, Number(r.bestWave) || 1),
+        castleLevel: Math.max(1, Number(r.castleLevel) || 1),
+        weaponLevel: Math.max(0, Number(r.weaponLevel) || 0),
+        heroes,
+        totalKills: Number(r.totalKills) || 0,
+        critLevel: Math.max(0, Number(r.critLevel) || 0),
+        karma: Math.max(0, Number(r.karma) || 0),
+        xp: Math.max(0, Number(r.xp) || 0),
+        level: Math.max(1, Number(r.level) || 1),
+        statPoints: Math.max(0, Number(r.statPoints) || 0),
+        stats: {
+          str: Math.max(0, Number(st.str) || 0),
+          int: Math.max(0, Number(st.int) || 0),
+          agi: Math.max(0, Number(st.agi) || 0),
+          vit: Math.max(0, Number(st.vit) || 0),
+          luk: Math.max(0, Number(st.luk) || 0)
+        }
+      };
+    } catch { return defaultSave(); }
+  }
+
+  function persistLocalSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+  }
+
+  let save = loadLocalSave();
+
+  const rt = {
+    monsters: [], projectiles: [], texts: [], particles: [], skillFx: [],
+    spawnQueue: 0, spawnTimer: 0, bossWave: false, waveDelay: 0.7,
+    castleDown: 0, castleHp: 120, castleShield: 0, nextId: 1, time: 0,
+    heroCooldowns: {}, skillCooldowns: {}, realmFlash: 0, breakthroughMsg: null, levelUpMsg: null
+  };
+
+  function fmt(n) {
+    if (!isFinite(n)) return '∞';
+    if (n < 1000) return Math.floor(n).toString();
+    const units = ['K', 'M', 'B', 'T', 'aa', 'ab', 'ac', 'ad', 'ae', 'af', 'ag', 'ah', 'ai', 'aj', 'ak', 'al', 'am', 'an', 'ao', 'ap', 'aq', 'ar', 'as', 'at'];
+    let u = -1, v = n;
+    while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
+    return v.toFixed(2) + units[u];
+  }
+
+  function realmName(realm) {
+    const stage = realm % 9;
+    const major = Math.floor(realm / 9);
+    const base = REALMS[Math.min(major, REALMS.length - 1)];
+    if (major >= REALMS.length) return `${base} Tầng ${major - REALMS.length + 2}`;
+    if (stage === 0) return base;
+    return `${base} Tầng ${stage + 1}`;
+  }
+
+  function towerEvoInfo(level) {
+    const evoStage = Math.floor((level - 1) / 5) + 1;
+    const baseTier = TOWER_TIERS[Math.min(9, evoStage - 1)];
+    const transcend = Math.max(0, evoStage - 10);
+    const name = transcend > 0 ? `${baseTier.name} ★+${transcend}` : baseTier.name;
+    const nextEvoLv = evoStage * 5 + 1;
+    const evoMult = Math.pow(1.45, evoStage - 1);
+    return { ...baseTier, evoStage, transcend, name, nextEvoLv, evoMult };
+  }
+
+  function unitEvoStars(level) {
+    return Math.floor(level / 25);
+  }
+
+  function strMult() { return 1 + save.stats.str * 0.08; }
+  function intMult() { return 1 + save.stats.int * 0.12; }
+  function agiSpeedMult() { return 1 + save.stats.agi * 0.025; }
+  function vitMult() { return 1 + save.stats.vit * 0.15; }
+  function lukGoldMult() { return 1 + save.stats.luk * 0.10; }
+
+  function karmaGain(realm) { return Math.max(1, Math.floor(Math.pow(realm / REBIRTH_REALM_REQ, 1.6))); }
+  function critChance() { return Math.min(85, save.critLevel * 2 + save.stats.luk * 0.5); }
+  function critCost(level) { return 5000 * Math.pow(2.2, level); }
+  function xpForLevel(level) { return Math.floor(25 * Math.pow(1.38, level - 1)); }
+  function playerLevelDamageMult(level) { return 1 + (level - 1) * 0.05; }
+  function xpFromKill(wave, isBoss) { return Math.max(1, Math.round((1.5 + wave * 0.5) * (isBoss ? 22 : 1) * intMult())); }
+  function castleMaxHp(level) { return 120 * Math.pow(1.38, level - 1) * towerEvoInfo(level).evoMult * vitMult(); }
+  function castleUpgradeCost(level) { return 250 * Math.pow(1.65, level - 1); }
+  function weaponCost(level) { return 300 * Math.pow(2.4, level); }
+  function qiReq(realm) { return 250 * Math.pow(3.8, realm) + 120 * realm * (realm + 1); }
+  function breakthroughChance(realm) { return Math.max(0.15, 0.95 - realm * 0.04); }
+  function qiPerSecond() { return 0.8 * Math.pow(1.95, save.realm) * (1 + save.wave * 0.06) * intMult(); }
+
+  function heroCostSingle(def, level) {
+    return level === 0 ? def.baseCost : def.baseCost * Math.pow(1.24, level);
+  }
+
+  function heroCostBulk(def, level, count) {
+    let total = 0;
+    let lv = level;
+    for (let i = 0; i < count; i++) {
+      total += heroCostSingle(def, lv);
+      lv++;
+    }
+    return total;
+  }
+
+  function maxAffordableHero(def, level, gold) {
+    let count = 0, total = 0, lv = level;
+    while (count < 100) {
+      const c = heroCostSingle(def, lv);
+      if (total + c > gold) break;
+      total += c;
+      lv++;
+      count++;
+    }
+    return { count, total };
+  }
+
+  function heroDamage(def, level) {
+    const mult = Math.pow(1.34, Math.max(0, level - 1));
+    const evoMult = Math.pow(2.2, unitEvoStars(level));
+    const towerMult = towerEvoInfo(save.castleLevel).evoMult;
+    const realmMult = Math.pow(2.25, save.realm);
+    const weaponMult = Math.pow(1.55, save.weaponLevel);
+    const karma = Math.pow(1.25, save.karma);
+    let aura = 1;
+    if (def.ability !== 'aura') aura = 1 + (save.heroes['cam_su'] || 0) * 0.02;
+    return def.baseDmg * mult * evoMult * towerMult * realmMult * weaponMult * karma * playerLevelDamageMult(save.level) * strMult() * aura;
+  }
+
+  function bestHeroDmg() {
+    let best = 10;
+    for (const h of HEROES) {
+      const lv = save.heroes[h.id] || 0;
+      if (lv > 0) best = Math.max(best, heroDamage(h, lv));
+    }
+    return best;
+  }
+
+  function monsterStats(wave) {
+    return {
+      hp: 34 * Math.pow(1.18, wave - 1) + 12 * wave,
+      gold: (10 * Math.pow(1.11, wave - 1) + 4) * lukGoldMult(),
+      qi: (1.5 + wave * 0.7) * intMult(),
+      touch: 4.5 * Math.pow(1.11, wave - 1),
+      speed: 28 + Math.min(32, wave * 0.35)
+    };
+  }
+
+  function bossStats(wave) {
+    const s = monsterStats(wave);
+    return { hp: s.hp * 12, gold: s.gold * 28, qi: s.qi * 20, touch: s.touch * 2.8, speed: s.speed * 0.62 };
+  }
+
+  function healerStats(wave) {
+    const s = monsterStats(wave);
+    return { hp: s.hp * 1.8, gold: s.gold * 2.5, qi: s.qi * 2, touch: s.touch * 0.4, speed: s.speed * 0.9 };
+  }
+
+  function rollMonsterKind() {
+    const r = Math.random();
+    if (r < 0.16) return 'fast';
+    if (r < 0.30) return 'tank';
+    if (r < 0.40) return 'healer';
+    if (r < 0.50) return 'ranged';
+    return 'normal';
+  }
+
+  function syncCastleHp() {
+    const maxHp = castleMaxHp(save.castleLevel);
+    if (rt.castleHp <= 0 || rt.castleHp > maxHp) rt.castleHp = maxHp;
+  }
+
+  function damageCastle(amount) {
+    let rem = amount;
+    if (rt.castleShield > 0) {
+      const ab = Math.min(rt.castleShield, rem);
+      rt.castleShield -= ab;
+      rem -= ab;
+    }
+    if (rem > 0) rt.castleHp -= rem;
+    if (rt.castleHp <= 0) {
+      rt.castleHp = 0;
+      rt.castleShield = 0;
+      rt.castleDown = 2.5;
+      rt.monsters.length = 0;
+      rt.projectiles.length = 0;
+      return true;
+    }
+    return false;
+  }
+
+  function spawnParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 90;
+      rt.particles.push({
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40,
+        life: 0.45 + Math.random() * 0.35, color, size: 2 + Math.random() * 3
+      });
+    }
+    if (rt.particles.length > 240) rt.particles.splice(0, rt.particles.length - 240);
+  }
+
+  function startWave() {
+    const wave = save.wave;
+    rt.bossWave = wave % 10 === 0;
+    rt.spawnQueue = rt.bossWave ? 1 + Math.min(4, Math.floor(wave / 100)) : Math.min(24, 6 + Math.floor(wave / 3));
+    rt.spawnTimer = 0.2;
+    rt.texts.push({
+      x: CANVAS_W / 2 + 60, y: 115,
+      value: rt.bossWave ? `THIÊN KIẾP — BOSS Đợt ${wave}` : `Đợt ${wave}`,
+      life: 2, color: rt.bossWave ? '#f87171' : '#fcd34d', big: true
+    });
+  }
+
+  function restartWave() {
+    rt.castleDown = 0;
+    rt.spawnQueue = 0;
+    rt.monsters.length = 0;
+    rt.projectiles.length = 0;
+    syncCastleHp();
+    startWave();
+  }
+
+  function spawnMonster() {
+    const wave = save.wave;
+    const isBoss = rt.bossWave;
+    const kind = isBoss ? 'normal' : rollMonsterKind();
+    const base = isBoss ? bossStats(wave) : kind === 'healer' ? healerStats(wave) : monsterStats(wave);
+    let hp = base.hp, speed = base.speed, gold = base.gold, touch = base.touch;
+    if (kind === 'fast') { hp *= 0.6; speed *= 1.8; gold *= 1.3; }
+    if (kind === 'tank') { hp *= 2.8; speed *= 0.6; gold *= 2.2; touch *= 1.5; }
+    if (kind === 'ranged') { hp *= 0.9; speed *= 0.8; gold *= 1.6; }
+    const bossKind = isBoss ? BOSS_KINDS[Math.floor(wave / 10) % BOSS_KINDS.length] : null;
+    rt.monsters.push({
+      id: rt.nextId++, hp, maxHp: hp,
+      x: CANVAS_W + 40, y: GROUND_Y - (isBoss ? 36 : 22),
+      speed, gold, qi: base.qi, touchDmg: touch,
+      isBoss, kind, bossKind, attackCd: 1, flash: 0, slow: 0, stun: 0,
+      size: isBoss ? (bossKind === 'behemoth' ? 80 : 66) : kind === 'tank' ? 44 : 34
+    });
+  }
+
+  function grantXp(amount) {
+    save.xp += amount;
+    while (save.xp >= xpForLevel(save.level)) {
+      save.xp -= xpForLevel(save.level);
+      save.level += 1;
+      const pts = save.level % 10 === 0 ? 5 : 3;
+      save.statPoints += pts;
+      rt.levelUpMsg = { level: save.level, pts, life: 2.6 };
+      spawnParticles(WALL_X - 40, GROUND_Y - 120, '#4ade80', 24);
+    }
+  }
+
+  function applyDamage(m, base, forceCrit) {
+    const isCrit = forceCrit || Math.random() * 100 < critChance();
+    const dmg = base * (isCrit ? CRIT_MULT : 1);
+    m.hp -= dmg;
+    m.flash = 1;
+    rt.texts.push({
+      x: m.x + (Math.random() - 0.5) * 14, y: m.y - 16,
+      value: fmt(dmg), life: 0.85, color: isCrit ? '#fbbf24' : '#e2e8f0', big: isCrit
+    });
+    if (isCrit) spawnParticles(m.x, m.y, '#fbbf24', 8);
+  }
+
+  function skillCdrMult() {
+    const cdrLv = save.heroes['tien_nhan_truong_lao'] || 0;
+    return Math.max(0.35, 1 - cdrLv * 0.01 - save.stats.agi * 0.005);
+  }
+
+  function castSkill(id) {
+    const sk = SKILLS.find((s) => s.id === id);
+    if (!sk) return;
+    const duration = id === 'thai_cuc_tran' ? 15 : id === 'cuu_thien_huyen_bang' ? 6 : id === 'ngu_hanh_ho_the' ? 5 : 1.1;
+    rt.skillFx.push({ id, life: duration, maxLife: duration, x: CANVAS_W / 2 + 80, y: GROUND_Y - 120 });
+    const best = bestHeroDmg();
+    if (id === 'van_kiem_quy_tong') {
+      for (const m of [...rt.monsters]) applyDamage(m, best * 12, false);
+      spawnParticles(CANVAS_W / 2 + 80, GROUND_Y - 110, '#7dd3fc', 38);
+    } else if (id === 'thien_loi_kiep') {
+      const target = [...rt.monsters].sort((a, b) => a.x - b.x)[0];
+      if (target) {
+        applyDamage(target, best * 28, true);
+        rt.skillFx[rt.skillFx.length - 1].x = target.x;
+        rt.skillFx[rt.skillFx.length - 1].y = target.y;
+        spawnParticles(target.x, target.y, '#e4e4e7', 35);
+      }
+    } else if (id === 'hoa_phuong_lieu_nguyen') {
+      for (const m of [...rt.monsters]) applyDamage(m, best * 18, false);
+      spawnParticles(CANVAS_W / 2 + 80, GROUND_Y - 80, '#fb923c', 42);
+    } else if (id === 'ngu_hanh_ho_the') {
+      const maxHp = castleMaxHp(save.castleLevel);
+      rt.castleHp = Math.min(maxHp, rt.castleHp + maxHp * 0.3);
+      rt.castleShield = Math.min(maxHp, rt.castleShield + maxHp * 0.6);
+      spawnParticles(WALL_X - 40, GROUND_Y - 110, '#facc15', 30);
+    } else if (id === 'linh_phu_chan_thien') {
+      for (const m of [...rt.monsters]) {
+        m.stun = Math.max(m.stun, 4);
+        applyDamage(m, best * 16, false);
+      }
+      spawnParticles(CANVAS_W / 2 + 80, GROUND_Y - 100, '#fde047', 38);
+    }
+    rt.texts.push({ x: CANVAS_W / 2 + 60, y: 165, value: sk.name, life: 1.4, color: sk.color, big: true });
+  }
+
+  function heroAttack(def, idx, level) {
+    const target = [...rt.monsters].sort((a, b) => a.x - b.x)[0];
+    if (!target) return;
+    const col = Math.floor(idx / HEROES_PER_ROW);
+    const row = idx % HEROES_PER_ROW;
+    const x = WALL_X - 150 + col * 34;
+    const y = GROUND_Y - 58 - row * 46;
+    const dmg = heroDamage(def, level);
+    const maxHp = castleMaxHp(save.castleLevel);
+    if (def.ability === 'slow') {
+      for (const m of rt.monsters) m.slow = Math.max(m.slow, 2.2);
+    } else if (def.ability === 'heal') {
+      rt.castleHp = Math.min(maxHp, rt.castleHp + maxHp * 0.03);
+    } else if (def.ability === 'shield') {
+      rt.castleShield = Math.min(maxHp * 0.6, rt.castleShield + maxHp * 0.04);
+    }
+    if (def.ability === 'aoe') {
+      for (const m of rt.monsters) if (Math.abs(m.x - target.x) <= 95) applyDamage(m, dmg * 0.78, false);
+    } else {
+      applyDamage(target, dmg, def.ability === 'crit' && Math.random() < 0.25);
+    }
+    rt.projectiles.push({ x, y, targetId: target.id, tx: target.x, ty: target.y, speed: 640, color: def.color, kind: def.kind, enemy: false });
+  }
+
+  function bossAct(m) {
+    if (m.bossKind === 'warlord') { m.attackCd = 2.2; return damageCastle(m.touchDmg * 2); }
+    if (m.bossKind === 'behemoth') {
+      m.attackCd = 1.6;
+      m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.01);
+      return damageCastle(m.touchDmg * 1.2);
+    }
+    if (m.bossKind === 'lich') {
+      m.attackCd = 3.5;
+      if (rt.monsters.length < 14) {
+        const s = monsterStats(save.wave);
+        rt.monsters.push({
+          id: rt.nextId++, hp: s.hp, maxHp: s.hp, x: m.x + 30, y: m.y + 10,
+          speed: s.speed, gold: s.gold, qi: s.qi, touchDmg: s.touch,
+          isBoss: false, kind: 'normal', bossKind: null,
+          attackCd: 1, flash: 0, slow: 0, stun: 0, size: 28
+        });
+        spawnParticles(m.x + 30, m.y + 10, '#a78bfa', 14);
+      }
+      return false;
+    }
+    m.attackCd = 2.6;
+    rt.projectiles.push({ x: m.x, y: m.y, targetId: -1, tx: WALL_X, ty: GROUND_Y - 70, speed: 260, color: '#f472b6', kind: 'orb', enemy: true });
+    return false;
+  }
+
+  function tick(dt) {
+    rt.time += dt;
+    if (rt.realmFlash > 0) rt.realmFlash = Math.max(0, rt.realmFlash - dt);
+    if (rt.breakthroughMsg) { rt.breakthroughMsg.life -= dt; if (rt.breakthroughMsg.life <= 0) rt.breakthroughMsg = null; }
+    if (rt.levelUpMsg) { rt.levelUpMsg.life -= dt; if (rt.levelUpMsg.life <= 0) rt.levelUpMsg = null; }
+
+    if (autoUpgradeTower) {
+      const cCost = castleUpgradeCost(save.castleLevel);
+      if (save.gold >= cCost) {
+        save.gold -= cCost;
+        save.castleLevel += 1;
+        syncCastleHp();
+      }
+    }
+
+    const maxHp = castleMaxHp(save.castleLevel);
+    if (rt.castleHp < maxHp) rt.castleHp = Math.min(maxHp, rt.castleHp + maxHp * (0.02 + save.stats.vit * 0.002) * dt);
+
+    if (rt.castleDown > 0) {
+      rt.castleDown -= dt;
+      if (rt.castleDown <= 0) restartWave();
+      decayFx(dt);
+      return;
+    }
+
+    if (rt.waveDelay > 0) {
+      rt.waveDelay -= dt;
+      if (rt.waveDelay <= 0) startWave();
+    } else if (rt.spawnQueue === 0 && rt.monsters.length === 0) {
+      if (rt.spawnTimer <= 0) {
+        const bonus = Math.max(15, monsterStats(save.wave).gold * 7);
+        save.gold += bonus;
+        rt.texts.push({ x: CANVAS_W / 2 + 60, y: 130, value: `Qua ải! +${fmt(bonus)} linh thạch`, life: 2, color: '#fcd34d', big: true });
+        save.wave += 1;
+        if (save.wave > save.bestWave) save.bestWave = save.wave;
+        rt.waveDelay = 1.0;
+        rt.spawnTimer = 0.45;
+      } else {
+        rt.spawnTimer -= dt;
+      }
+    }
+
+    if (rt.spawnQueue > 0 && rt.waveDelay <= 0) {
+      rt.spawnTimer -= dt;
+      if (rt.spawnTimer <= 0) {
+        spawnMonster();
+        rt.spawnQueue -= 1;
+        rt.spawnTimer = rt.bossWave ? 0.9 : 0.55;
+      }
+    }
+
+    save.qi += qiPerSecond() * dt;
+
+    const cdr = skillCdrMult();
+    for (const sk of SKILLS) {
+      if (save.realm < sk.unlockRealm) continue;
+      const cd = (rt.skillCooldowns[sk.id] || 0) - dt;
+      if (cd <= 0 && autoSkill && rt.monsters.length > 0) {
+        rt.skillCooldowns[sk.id] = sk.cd * cdr;
+        castSkill(sk.id);
+      } else {
+        rt.skillCooldowns[sk.id] = Math.max(0, cd);
+      }
+    }
+
+    const atkSpd = agiSpeedMult();
+    HEROES.forEach((def, idx) => {
+      const level = save.heroes[def.id] || 0;
+      if (level <= 0) return;
+      const cd = (rt.heroCooldowns[def.id] || 0) - dt * atkSpd;
+      if (cd <= 0 && rt.monsters.length > 0) {
+        rt.heroCooldowns[def.id] = def.interval;
+        heroAttack(def, idx, level);
+      } else {
+        rt.heroCooldowns[def.id] = Math.max(0, cd);
+      }
+    });
+
+    const frozen = rt.skillFx.some((f) => f.id === 'cuu_thien_huyen_bang' && f.life > 0);
+    const taiji = rt.skillFx.some((f) => f.id === 'thai_cuc_tran' && f.life > 0);
+
+    for (let i = rt.monsters.length - 1; i >= 0; i--) {
+      const m = rt.monsters[i];
+      if (m.flash > 0) m.flash -= dt * 4;
+      if (m.slow > 0) m.slow -= dt;
+      if (m.stun > 0) m.stun -= dt;
+
+      if (!frozen && m.stun <= 0) {
+        const spd = m.speed * ((m.slow > 0 || taiji) ? 0.45 : 1);
+        const stopAt = m.kind === 'ranged' ? WALL_X + 180 : m.isBoss ? WALL_X + 60 : WALL_X - 8;
+        if (m.x > stopAt) {
+          m.x -= spd * dt;
+          m.attackCd = Math.max(0, m.attackCd - dt);
+        } else {
+          m.attackCd -= dt;
+          if (m.attackCd <= 0) {
+            if (m.kind === 'ranged') {
+              m.attackCd = 2.5;
+              rt.projectiles.push({ x: m.x, y: m.y, targetId: -1, tx: WALL_X, ty: GROUND_Y - 70, speed: 240, color: '#a78bfa', kind: 'orb', enemy: true });
+            } else if (m.isBoss) {
+              if (bossAct(m)) return;
+            } else {
+              m.attackCd = 1.2;
+              if (damageCastle(m.touchDmg)) return;
+            }
+          }
+        }
+        if (m.kind === 'healer') {
+          for (const other of rt.monsters) {
+            if (other !== m && Math.abs(other.x - m.x) < 140) other.hp = Math.min(other.maxHp, other.hp + other.maxHp * 0.03 * dt);
+          }
+        }
+      }
+
+      if (m.hp <= 0) {
+        const gold = m.gold * (taiji ? 3 : 1);
+        save.gold += gold;
+        save.qi += m.qi;
+        save.totalKills += 1;
+        grantXp(xpFromKill(save.wave, m.isBoss));
+        rt.texts.push({ x: m.x, y: m.y - 22, value: `+${fmt(gold)}`, life: 1, color: '#fcd34d', big: false });
+        spawnParticles(m.x, m.y, m.isBoss ? '#ef4444' : '#94a3b8', m.isBoss ? 24 : 7);
+        rt.monsters.splice(i, 1);
+      }
+    }
+
+    for (let i = rt.projectiles.length - 1; i >= 0; i--) {
+      const p = rt.projectiles[i];
+      if (p.enemy) {
+        const dx = WALL_X - 30 - p.x;
+        const dy = GROUND_Y - 70 - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < p.speed * dt + 8) {
+          spawnParticles(p.x, p.y, '#a78bfa', 8);
+          if (damageCastle(2 * Math.pow(1.11, save.wave - 1))) return;
+          rt.projectiles.splice(i, 1);
+          continue;
+        }
+        p.x += (dx / dist) * p.speed * dt;
+        p.y += (dy / dist) * p.speed * dt;
+        continue;
+      }
+      const target = rt.monsters.find((m) => m.id === p.targetId);
+      if (target) { p.tx = target.x; p.ty = target.y; }
+      const dx = p.tx - p.x;
+      const dy = p.ty - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < p.speed * dt + 6 || (!target && dist < 12)) {
+        if (target) { target.flash = Math.max(target.flash, 0.6); spawnParticles(p.tx, p.ty, p.color, 4); }
+        rt.projectiles.splice(i, 1);
+        continue;
+      }
+      p.x += (dx / dist) * p.speed * dt;
+      p.y += (dy / dist) * p.speed * dt;
+    }
+
+    for (let i = rt.particles.length - 1; i >= 0; i--) {
+      const pt = rt.particles[i];
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 160 * dt;
+      if (pt.life <= 0) rt.particles.splice(i, 1);
+    }
+
+    rt.skillFx = rt.skillFx.filter((f) => (f.life -= dt) > 0);
+    decayFx(dt);
+  }
+
+  function decayFx(dt) {
+    rt.texts = rt.texts.filter((t) => (t.life -= dt) > 0);
+    for (const t of rt.texts) t.y -= 26 * dt;
+  }
+
+  function drawCachedSprite(ctx, spriteId, dx, dy, maxW, maxH) {
+    if (!hasCustomSprites) return false;
+    const sp = spriteCache[spriteId];
+    if (!sp) return false;
+    const scale = Math.min(maxW / sp.width, maxH / sp.height);
+    const w = sp.width * scale;
+    const h = sp.height * scale;
+    const ox = dx + (maxW - w) / 2;
+    const oy = dy + (maxH - h);
+    ctx.drawImage(sp, ox, oy, w, h);
+    return true;
+  }
+
+  function drawProceduralTower(ctx, tierObj, x, y, w, h) {
+    const cx = x + w / 2;
+    const base = y + h;
+    const floors = Math.min(5, 2 + Math.floor(tierObj.tier / 2));
+    ctx.save();
+
+    if (tierObj.evoStage >= 6) {
+      ctx.fillStyle = tierObj.glow + '22';
+      ctx.beginPath();
+      ctx.arc(cx, base - h * 0.52, w * 0.64, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(cx - w * 0.42, base - 22, w * 0.84, 22);
+
+    const floorH = (h - 52) / floors;
+    for (let i = 0; i < floors; i++) {
+      const ratio = 1 - i * 0.13;
+      const fw = w * 0.72 * ratio;
+      const fy = base - 22 - (i + 1) * floorH;
+      ctx.fillStyle = tierObj.main;
+      ctx.fillRect(cx - fw / 2, fy + 8, fw, floorH - 6);
+      ctx.strokeStyle = tierObj.accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - fw / 2, fy + 8, fw, floorH - 6);
+
+      ctx.fillStyle = tierObj.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx - fw * 0.68, fy + 10);
+      ctx.lineTo(cx, fy - 6);
+      ctx.lineTo(cx + fw * 0.68, fy + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = tierObj.glow;
+      ctx.fillRect(cx - 5, fy + floorH * 0.42, 10, 12);
+    }
+
+    const topY = base - 22 - floors * floorH;
+    ctx.fillStyle = tierObj.glow;
+    ctx.beginPath();
+    ctx.arc(cx, topY - 12, 8 + tierObj.tier * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawProceduralUnit(ctx, def, x, y, size) {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    ctx.save();
+    if (def.category === 'turret') {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(cx - 12, cy + 4, 24, 10);
+      ctx.fillStyle = def.color;
+      ctx.fillRect(cx - 8, cy - 6, 22, 9);
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy + 6, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = def.color;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy + 14);
+      ctx.lineTo(cx, cy - 6);
+      ctx.lineTo(cx + 10, cy + 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 10, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 5, cy - 16, 10, 4);
+      if (def.category === 'archer') {
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx + 7, cy, 8, -Math.PI / 2, Math.PI / 2);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + 6, cy + 6);
+        ctx.lineTo(cx + 15, cy - 8);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawSkillVfx(ctx, fx) {
+    if (drawCachedSprite(ctx, fx.id, fx.x - 42, fx.y - 42, 84, 84)) return;
+    ctx.save();
+    if (fx.id === 'van_kiem_quy_tong') {
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const sx = 280 + i * 85;
+        const sy = 80 + ((rt.time * 400 + i * 50) % 300);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 12, sy + 42);
+        ctx.stroke();
+      }
+    } else if (fx.id === 'thien_loi_kiep') {
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(fx.x, 0);
+      ctx.lineTo(fx.x - 16, fx.y * 0.4);
+      ctx.lineTo(fx.x + 14, fx.y * 0.7);
+      ctx.lineTo(fx.x, fx.y);
+      ctx.stroke();
+    } else if (fx.id === 'hoa_phuong_lieu_nguyen') {
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.32)';
+      ctx.fillRect(WALL_X, GROUND_Y - 120, CANVAS_W - WALL_X, 120);
+    } else if (fx.id === 'thai_cuc_tran') {
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(CANVAS_W / 2 + 80, GROUND_Y - 140, 70, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (fx.id === 'linh_phu_chan_thien') {
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+      ctx.fillRect(fx.x - 28, fx.y - 44, 56, 88);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(fx.x - 28, fx.y - 44, 56, 88);
+    }
+    ctx.restore();
+  }
+
+  function render(ctx) {
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    sky.addColorStop(0, '#070b16');
+    sky.addColorStop(0.55, '#111b33');
+    sky.addColorStop(1, '#1e293b');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.12)';
+    ctx.beginPath();
+    ctx.arc(780, 96, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(254, 249, 195, 0.8)';
+    ctx.beginPath();
+    ctx.arc(780, 96, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(180, 340);
+    ctx.lineTo(360, 410);
+    ctx.lineTo(540, 310);
+    ctx.lineTo(740, 390);
+    ctx.lineTo(960, 320);
+    ctx.lineTo(960, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#0b1220';
+    ctx.fillRect(0, GROUND_Y, CANVAS_W, CANVAS_H - GROUND_Y);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(0, GROUND_Y, CANVAS_W, 4);
+
+    if (rt.skillFx.some((f) => f.id === 'thai_cuc_tran' && f.life > 0)) {
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.13)';
+      ctx.fillRect(0, 0, CANVAS_W, GROUND_Y);
+    }
+    if (rt.skillFx.some((f) => f.id === 'cuu_thien_huyen_bang' && f.life > 0)) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.fillRect(0, 0, CANVAS_W, GROUND_Y);
+    }
+
+    const tierObj = towerEvoInfo(save.castleLevel);
+    const towerW = 175, towerH = 260;
+    const towerX = WALL_X - towerW + 10;
+    const towerY = GROUND_Y - towerH + 4;
+
+    if (tierObj.transcend > 0) {
+      ctx.save();
+      const pulse = 0.25 + 0.12 * Math.sin(rt.time * 3);
+      ctx.fillStyle = `rgba(253, 224, 71, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(towerX + towerW / 2, towerY + towerH * 0.5, 115, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (!drawCachedSprite(ctx, tierObj.spriteId, towerX, towerY, towerW, towerH)) {
+      drawProceduralTower(ctx, tierObj, towerX, towerY, towerW, towerH);
+    }
+
+    if (rt.castleShield > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(WALL_X - 75, GROUND_Y - 115, 118, -Math.PI * 0.6, Math.PI * 0.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const maxHp = castleMaxHp(save.castleLevel);
+    const hpRatio = Math.max(0, Math.min(1, rt.castleHp / maxHp));
+    const barX = 20, barY = GROUND_Y + 14, barW = 200;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(barX, barY, barW, 18);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(barX, barY, barW * hpRatio, 18);
+    if (rt.castleShield > 0) {
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.fillRect(barX, barY, barW * Math.min(1, rt.castleShield / maxHp), 5);
+    }
+    ctx.strokeStyle = '#64748b';
+    ctx.strokeRect(barX, barY, barW, 18);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`HP ${fmt(rt.castleHp)} / ${fmt(maxHp)}`, barX + barW / 2, barY + 13);
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${tierObj.name} (Lv.${save.castleLevel})`, 20, GROUND_Y + 50);
+
+    HEROES.forEach((def, idx) => {
+      const lv = save.heroes[def.id] || 0;
+      if (lv <= 0) return;
+      const col = Math.floor(idx / HEROES_PER_ROW);
+      const row = idx % HEROES_PER_ROW;
+      const x = WALL_X - 160 + col * 36;
+      const y = GROUND_Y - 76 - row * 48;
+      if (!drawCachedSprite(ctx, def.spriteId, x, y, 42, 42)) {
+        drawProceduralUnit(ctx, def, x, y, 36);
+      }
+    });
+
+    for (const m of rt.monsters) {
+      const half = m.size / 2;
+      ctx.save();
+      let color = '#64748b';
+      if (m.isBoss) color = '#dc2626';
+      else if (m.kind === 'fast') color = '#38bdf8';
+      else if (m.kind === 'tank') color = '#78716c';
+      else if (m.kind === 'healer') color = '#22c55e';
+      else if (m.kind === 'ranged') color = '#a855f7';
+      if (m.flash > 0.2) color = '#ffffff';
+      else if (m.stun > 0) color = '#fde047';
+      else if (m.slow > 0) color = '#67e8f9';
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(m.x - half, m.y - half, m.size, m.size, 9);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(m.x - half + 6, m.y - 6, 5, 5);
+      ctx.fillRect(m.x - half + 16, m.y - 6, 5, 5);
+
+      const hpW = m.isBoss ? 76 : 36;
+      const hpX = m.x - hpW / 2;
+      const hpY = m.y - half - 10;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(hpX, hpY, hpW, 5);
+      ctx.fillStyle = m.isBoss ? '#f87171' : '#4ade80';
+      ctx.fillRect(hpX, hpY, hpW * Math.max(0, m.hp / m.maxHp), 5);
+      if (m.isBoss && m.bossKind) {
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(BOSS_NAMES[m.bossKind], m.x, hpY - 4);
+      }
+      ctx.restore();
+    }
+
+    for (const p of rt.projectiles) {
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      if (p.kind === 'arrow') ctx.fillRect(p.x - 7, p.y - 2, 14, 4);
+      else if (p.kind === 'slash') { ctx.arc(p.x, p.y, 7, -Math.PI / 2, Math.PI / 2); ctx.fill(); }
+      else { ctx.arc(p.x, p.y, p.enemy ? 6 : 5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+
+    for (const pt of rt.particles) {
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = Math.max(0, Math.min(1, pt.life));
+      ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+
+    for (const fx of rt.skillFx) if (fx.life > 0) drawSkillVfx(ctx, fx);
+
+    for (const t of rt.texts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, t.life));
+      ctx.fillStyle = t.color;
+      ctx.font = t.big ? 'bold 20px sans-serif' : 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.value, t.x, t.y);
+      ctx.restore();
+    }
+
+    if (rt.realmFlash > 0) {
+      ctx.fillStyle = `rgba(253, 224, 71, ${rt.realmFlash * 0.25})`;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    }
+    if (rt.breakthroughMsg) {
+      ctx.save();
+      ctx.fillStyle = rt.breakthroughMsg.good ? '#fde047' : '#f87171';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(rt.breakthroughMsg.text, CANVAS_W / 2, 78);
+      ctx.restore();
+    }
+    if (rt.levelUpMsg) {
+      ctx.save();
+      ctx.fillStyle = '#4ade80';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Thăng Cấp Lv.${rt.levelUpMsg.level}! (+${rt.levelUpMsg.pts} Điểm Tiềm Năng)`, CANVAS_W / 2, 108);
+      ctx.restore();
+    }
+    if (rt.castleDown > 0) {
+      ctx.fillStyle = 'rgba(0,0,0,0.62)';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillStyle = '#f87171';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Tháp thất thủ! Hồi phục sau ${Math.ceil(rt.castleDown)}s`, CANVAS_W / 2, CANVAS_H / 2);
+    }
+  }
+
+  const skillDock = document.getElementById('skillDock');
+  const mainPanel = document.getElementById('mainPanel');
+
+  function renderSkillDock() {
+    skillDock.innerHTML = '';
+    const cdr = skillCdrMult();
+    for (const sk of SKILLS) {
+      const unlocked = save.realm >= sk.unlockRealm;
+      const cd = rt.skillCooldowns[sk.id] || 0;
+      const maxCd = sk.cd * cdr;
+      const pct = !unlocked ? 0 : cd > 0 ? Math.max(0, 100 - (cd / maxCd) * 100) : 100;
+      const btn = document.createElement('button');
+      btn.className = 'sk-chip';
+      btn.disabled = !unlocked || cd > 0;
+      btn.innerHTML = `
+        <div class="sk-short" style="color:${sk.color}">${sk.short}</div>
+        <div class="sk-cd">${!unlocked ? 'Khóa' : cd > 0 ? Math.ceil(cd) + 's' : 'Sẵn sàng'}</div>
+        <div class="sk-bar" style="width:${pct}%;background:${sk.color}"></div>`;
+      btn.onclick = () => {
+        if (!unlocked || cd > 0) return;
+        rt.skillCooldowns[sk.id] = maxCd;
+        castSkill(sk.id);
+        updateUi();
+      };
+      skillDock.appendChild(btn);
+    }
+  }
+
+  function renderMainPanel() {
+    if (activeNav === 'army') {
+      const filters = [
+        ['all', 'Tất cả'],
+        ['hero', 'Tu Sĩ'],
+        ['archer', 'Cung Thủ'],
+        ['turret', 'Tháp Pháo']
+      ];
+      const mults = [1, 10, 'max'];
+      mainPanel.innerHTML = `
+        <div class="panel-head">
+          <div class="sub-tabs" id="armyFilters"></div>
+          <div class="sub-tabs" id="buyMults"></div>
+        </div>
+        <div class="units" id="unitsGrid"></div>`;
+
+      const fBox = document.getElementById('armyFilters');
+      for (const [k, label] of filters) {
+        const b = document.createElement('button');
+        b.className = 'sub-btn' + (armyFilter === k ? ' active' : '');
+        b.textContent = label;
+        b.onclick = () => { armyFilter = k; renderMainPanel(); };
+        fBox.appendChild(b);
+      }
+
+      const mBox = document.getElementById('buyMults');
+      for (const m of mults) {
+        const b = document.createElement('button');
+        b.className = 'sub-btn' + (buyMult === m ? ' active' : '');
+        b.textContent = m === 'max' ? 'Max' : `×${m}`;
+        b.onclick = () => { buyMult = m; renderMainPanel(); };
+        mBox.appendChild(b);
+      }
+
+      const grid = document.getElementById('unitsGrid');
+      for (const u of HEROES) {
+        if (armyFilter !== 'all' && u.category !== armyFilter) continue;
+        const lv = save.heroes[u.id] || 0;
+        const stars = unitEvoStars(lv);
+        let qty = 1, cost = 0;
+        if (buyMult === 'max') {
+          const res = maxAffordableHero(u, lv, save.gold);
+          qty = Math.max(1, res.count);
+          cost = res.count > 0 ? res.total : heroCostSingle(u, lv);
+        } else {
+          qty = buyMult;
+          cost = heroCostBulk(u, lv, qty);
+        }
+        const dmg = heroDamage(u, Math.max(1, lv));
+        const btn = document.createElement('button');
+        btn.className = 'unit-btn';
+        btn.disabled = save.gold < cost;
+        btn.innerHTML = `
+          <div>
+            <div class="u-name" style="color:${u.color}">${u.name} ${lv > 0 ? `<span class="u-meta">Lv.${lv}</span>` : ''}${stars > 0 ? `<span class="u-star">★${stars}</span>` : ''}</div>
+            <div class="u-meta">${u.role}</div>
+            <div class="u-dmg">DMG: ${fmt(dmg)}</div>
+          </div>
+          <div class="u-right">
+            <div class="u-cost">${fmt(cost)}</div>
+            <div class="u-act">${lv === 0 ? 'Chiêu mộ' : '+' + qty + ' cấp'}</div>
+          </div>`;
+        btn.onclick = () => {
+          if (save.gold < cost) return;
+          save.gold -= cost;
+          save.heroes[u.id] = lv + qty;
+          persistLocalSave();
+          updateUi();
+        };
+        grid.appendChild(btn);
+      }
+      return;
+    }
+
+    if (activeNav === 'cultivate') {
+      const reqQi = qiReq(save.realm);
+      const tier = towerEvoInfo(save.castleLevel);
+      const cCost = castleUpgradeCost(save.castleLevel);
+      const wCost = weaponCost(save.weaponLevel);
+      const crCost = critCost(save.critLevel);
+      const canRebirth = save.realm >= REBIRTH_REALM_REQ;
+
+      mainPanel.innerHTML = `
+        <div class="grid-2">
+          <div class="card bt-card">
+            <div class="card-info">
+              <div class="card-title c-purple">Đột Phá Cảnh Giới</div>
+              <div class="card-sub">Tỉ lệ ${Math.round(breakthroughChance(save.realm) * 100)}% • Cần ${fmt(reqQi)} Khí</div>
+            </div>
+            <button id="actBt" class="act-btn purple" ${save.qi < reqQi ? 'disabled' : ''}>Đột Phá</button>
+          </div>
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title c-amber">${tier.name} (Lv.${save.castleLevel})</div>
+              <div class="card-sub">Tiến hoá bậc ${tier.evoStage} (×${tier.evoMult.toFixed(1)} lực) • Tiếp: Lv.${tier.nextEvoLv}</div>
+            </div>
+            <button id="actCastle" class="act-btn gold" ${save.gold < cCost ? 'disabled' : ''}>${fmt(cCost)}</button>
+          </div>
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title c-sky">Luyện Pháp Bảo (+${save.weaponLevel})</div>
+              <div class="card-sub">×1.55 sát thương toàn đội mỗi cấp</div>
+            </div>
+            <button id="actWeapon" class="act-btn primary" ${save.gold < wCost ? 'disabled' : ''}>${fmt(wCost)}</button>
+          </div>
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title c-rose">Tâm Pháp Bạo Kích (${critChance().toFixed(1)}%)</div>
+              <div class="card-sub">Sát thương chí mạng ×${CRIT_MULT}</div>
+            </div>
+            <button id="actCrit" class="act-btn" ${save.gold < crCost ? 'disabled' : ''}>${fmt(crCost)}</button>
+          </div>
+        </div>
+        ${canRebirth ? `
+          <div class="card" style="margin-top:7px;border-color:#f59e0b;background:#2b1605">
+            <div class="card-info">
+              <div class="card-title c-amber">Luân Hồi Chuyển Sinh (Công Đức: ${save.karma})</div>
+              <div class="card-sub">Nhận +${karmaGain(save.realm)} Công Đức (mỗi điểm ×1.25 sát thương vĩnh viễn)</div>
+            </div>
+            <button id="actRebirth" class="act-btn gold">Chuyển Sinh</button>
+          </div>` : ''}`;
+
+      document.getElementById('actBt').onclick = () => {
+        if (save.qi < reqQi) return;
+        save.qi -= reqQi;
+        if (Math.random() < breakthroughChance(save.realm)) {
+          save.realm += 1;
+          rt.realmFlash = 1.6;
+          rt.breakthroughMsg = { text: `ĐỘT PHÁ THÀNH CÔNG: ${realmName(save.realm)}!`, life: 3, good: true };
+        } else {
+          save.qi += reqQi * 0.4;
+          rt.breakthroughMsg = { text: 'Đột phá thất bại — tâm ma phản phệ', life: 3, good: false };
+        }
+        persistLocalSave();
+        updateUi();
+      };
+      document.getElementById('actCastle').onclick = () => {
+        if (save.gold < cCost) return;
+        save.gold -= cCost;
+        save.castleLevel += 1;
+        syncCastleHp();
+        persistLocalSave();
+        updateUi();
+      };
+      document.getElementById('actWeapon').onclick = () => {
+        if (save.gold < wCost) return;
+        save.gold -= wCost;
+        save.weaponLevel += 1;
+        persistLocalSave();
+        updateUi();
+      };
+      document.getElementById('actCrit').onclick = () => {
+        if (save.gold < crCost) return;
+        save.gold -= crCost;
+        save.critLevel += 1;
+        persistLocalSave();
+        updateUi();
+      };
+      if (canRebirth) {
+        document.getElementById('actRebirth').onclick = () => {
+          const gain = karmaGain(save.realm);
+          save = { ...defaultSave(), karma: save.karma + gain, bestWave: save.bestWave, totalKills: save.totalKills };
+          persistLocalSave();
+          restartWave();
+          updateUi();
+        };
+      }
+      return;
+    }
+
+    if (activeNav === 'stats') {
+      const reqXp = xpForLevel(save.level);
+      const pct = Math.min(100, (save.xp / reqXp) * 100);
+      const spent = Object.values(save.stats).reduce((a, b) => a + b, 0);
+      mainPanel.innerHTML = `
+        <div class="xp-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+            <div><strong class="c-emerald">Cấp ${save.level}</strong> • XP ${fmt(save.xp)} / ${fmt(reqXp)}</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <strong class="c-yellow">Điểm dư: ${save.statPoints}</strong>
+              <button id="btnResetStats" class="mini-btn" ${spent === 0 ? 'disabled' : ''}>Tẩy Tủy</button>
+            </div>
+          </div>
+          <div class="xp-track"><div class="xp-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div id="statsList"></div>`;
+
+      document.getElementById('btnResetStats').onclick = () => {
+        save.statPoints += spent;
+        save.stats = { str: 0, int: 0, agi: 0, vit: 0, luk: 0 };
+        syncCastleHp();
+        persistLocalSave();
+        updateUi();
+      };
+
+      const list = document.getElementById('statsList');
+      for (const st of STAT_DEFS) {
+        const val = save.stats[st.key] || 0;
+        const row = document.createElement('div');
+        row.className = 'stat-row';
+        row.innerHTML = `
+          <div>
+            <div class="card-title" style="color:${st.color}">${st.name}: ${val}</div>
+            <div class="card-sub">${st.desc}</div>
+          </div>
+          <div class="stat-btns">
+            <button class="act-btn" data-add="1" ${save.statPoints < 1 ? 'disabled' : ''}>+1</button>
+            <button class="act-btn" data-add="10" ${save.statPoints < 10 ? 'disabled' : ''}>+10</button>
+            <button class="act-btn primary" data-add="max" ${save.statPoints < 1 ? 'disabled' : ''}>Max</button>
+          </div>`;
+        row.querySelectorAll('button').forEach((b) => {
+          b.onclick = () => {
+            const add = b.dataset.add === 'max' ? save.statPoints : Math.min(save.statPoints, Number(b.dataset.add));
+            if (add <= 0) return;
+            save.statPoints -= add;
+            save.stats[st.key] += add;
+            if (st.key === 'vit') syncCastleHp();
+            persistLocalSave();
+            updateUi();
+          };
+        });
+        list.appendChild(row);
+      }
+      return;
+    }
+
+    if (activeNav === 'skills') {
+      const cdr = skillCdrMult();
+      mainPanel.innerHTML = `<div class="grid-2" id="skillList"></div>`;
+      const list = document.getElementById('skillList');
+      for (const sk of SKILLS) {
+        const unlocked = save.realm >= sk.unlockRealm;
+        const cd = rt.skillCooldowns[sk.id] || 0;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-info">
+            <div class="card-title" style="color:${sk.color}">${sk.name}</div>
+            <div class="card-sub">${sk.desc}</div>
+            <div class="card-sub">${!unlocked ? 'Mở khóa ở ' + realmName(sk.unlockRealm) : 'Hồi chiêu: ' + Math.round(sk.cd * cdr) + 's'}</div>
+          </div>
+          <button class="act-btn primary" ${!unlocked || cd > 0 ? 'disabled' : ''}>${!unlocked ? 'Khóa' : cd > 0 ? Math.ceil(cd) + 's' : 'Thi triển'}</button>`;
+        card.querySelector('button').onclick = () => {
+          if (!unlocked || cd > 0) return;
+          rt.skillCooldowns[sk.id] = sk.cd * cdr;
+          castSkill(sk.id);
+          updateUi();
+        };
+        list.appendChild(card);
+      }
+    }
+  }
+
+  function updateUi() {
+    const reqQi = qiReq(save.realm);
+    document.getElementById('stWave').textContent = `${save.wave} / ${save.bestWave}`;
+    document.getElementById('stGold').textContent = fmt(save.gold);
+    document.getElementById('stQiLabel').textContent = `Linh Khí (+${fmt(qiPerSecond())}/s)`;
+    document.getElementById('stQi').textContent = `${fmt(save.qi)} / ${fmt(reqQi)}`;
+    document.getElementById('stRealm').textContent = realmName(save.realm);
+
+    const badge = document.getElementById('badgeLv');
+    badge.textContent = save.statPoints > 0 ? `Lv.${save.level} (+${save.statPoints})` : `Lv.${save.level}`;
+    badge.classList.toggle('has-pts', save.statPoints > 0);
+    document.getElementById('dotPts').style.display = save.statPoints > 0 ? 'inline-block' : 'none';
+
+    renderSkillDock();
+    renderMainPanel();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.onclick = () => {
+      activeNav = btn.dataset.nav;
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMainPanel();
+    };
+  });
+
+  document.getElementById('badgeLv').onclick = () => {
+    activeNav = 'stats';
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === 'stats'));
+    renderMainPanel();
+  };
+
+  document.getElementById('btnSpeed').onclick = (e) => {
+    gameSpeed = gameSpeed === 1 ? 2 : gameSpeed === 2 ? 4 : 1;
+    e.target.textContent = `${gameSpeed}×`;
+    e.target.classList.toggle('active', gameSpeed > 1);
+  };
+
+  document.getElementById('btnAutoSkill').onclick = (e) => {
+    autoSkill = !autoSkill;
+    e.target.classList.toggle('active', autoSkill);
+  };
+
+  const modal = document.getElementById('settingsModal');
+  document.getElementById('btnSettings').onclick = () => modal.classList.add('open');
+  document.getElementById('btnCloseModal').onclick = () => modal.classList.remove('open');
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+  document.getElementById('btnAutoBuy').onclick = (e) => {
+    autoUpgradeTower = !autoUpgradeTower;
+    e.target.textContent = `Tự động nâng Tháp: ${autoUpgradeTower ? 'Bật' : 'Tắt'}`;
+  };
+
+  const spriteInput = document.getElementById('spriteInput');
+  document.getElementById('btnSprite').onclick = () => spriteInput.click();
+  spriteInput.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      applySpriteDataUrl(reader.result);
+      saveSpriteBlob(reader.result);
+      modal.classList.remove('open');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  document.getElementById('btnClearSprite').onclick = () => {
+    spriteCache = {};
+    hasCustomSprites = false;
+    clearSpriteBlob();
+    document.getElementById('btnClearSprite').style.display = 'none';
+  };
+
+  document.getElementById('btnReset').onclick = () => {
+    if (!confirm('Xóa toàn bộ tiến trình và chơi lại từ đầu?')) return;
+    save = defaultSave();
+    persistLocalSave();
+    restartWave();
+    modal.classList.remove('open');
+    updateUi();
+  };
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  loadSpriteBlob().then((url) => { if (url) applySpriteDataUrl(url); });
+  syncCastleHp();
+  updateUi();
+
+  let last = performance.now();
+  let uiAcc = 0;
+  let saveAcc = 0;
+
+  function loop(now) {
+    const rawDt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const dt = rawDt * gameSpeed;
+
+    tick(dt);
+    render(ctx);
+
+    uiAcc += rawDt;
+    if (uiAcc >= 0.2) { uiAcc = 0; updateUi(); }
+
+    saveAcc += rawDt;
+    if (saveAcc >= 5) { saveAcc = 0; persistLocalSave(); }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
