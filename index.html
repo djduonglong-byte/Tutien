@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<script>
+(function(){
+  if (window.__TU_TIEN_BOOTED__) return;
+  try {
+    var req = indexedDB.open('tu_tien_updater_db', 1);
+    req.onupgradeneeded = function(){ req.result.createObjectStore('pkg'); };
+    req.onsuccess = function(){
+      var db = req.result;
+      var tx = db.transaction('pkg', 'readonly');
+      var getReq = tx.objectStore('pkg').get('override_html');
+      getReq.onsuccess = function(){
+        var savedHtml = getReq.result;
+        if (savedHtml && typeof savedHtml === 'string' && savedHtml.length > 500) {
+          window.__TU_TIEN_BOOTED__ = true;
+          document.open();
+          document.write(savedHtml);
+          document.close();
+        }
+      };
+    };
+  } catch (e) {}
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#070b14">
@@ -325,13 +348,13 @@
 <div class="app">
   <div class="topbar">
     <div class="brand">
+      <button id="btnSettings" class="mini-btn" style="font-size:15px;padding:3px 8px;line-height:1.1" aria-label="Cài đặt">☰</button>
       <div class="title">TU TIÊN THỦ THÁP</div>
       <button id="badgeLv" class="badge-lv">Lv.1</button>
     </div>
     <div class="toolbar">
       <button id="btnSpeed" class="mini-btn">1×</button>
       <button id="btnAutoSkill" class="mini-btn active">Auto Skill</button>
-      <button id="btnSettings" class="mini-btn">Cài đặt</button>
     </div>
   </div>
 
@@ -372,14 +395,18 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal">
-    <h3>Cài đặt & Tài nguyên</h3>
-    <p>Game chạy hoàn toàn tự động (Idle Tiến Hoá Vô Hạn). Bạn có thể nạp ảnh Sprite Sheet 1 lần duy nhất — hệ thống sẽ tự động tách nền xám để nhân vật & tháp trong suốt.</p>
+    <h3>☰ Cài đặt & Cập nhật <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v2.1)</span></h3>
+    <p>Cập nhật trực tiếp bằng cách chọn file <strong>.html</strong> mới tải về — không cần tải lại lên GitHub. Dữ liệu chơi và ảnh Sprite vẫn được giữ nguyên.</p>
+    <button id="btnDirectUpdate" class="act-btn gold">Cập nhật trực tiếp (Chọn file .html)</button>
+    <button id="btnRevertUpdate" class="act-btn" style="display:none">Khôi phục bản gốc trên web</button>
+    <hr style="border:none;border-top:1px solid #1e293b;margin:2px 0">
     <button id="btnSprite" class="act-btn primary">Nạp ảnh Sprite Sheet (Tự tách nền)</button>
     <button id="btnClearSprite" class="act-btn" style="display:none">Gỡ ảnh Sprite (Dùng hình vẽ code)</button>
     <button id="btnAutoBuy" class="act-btn">Tự động nâng Tháp: Tắt</button>
     <button id="btnReset" class="mini-btn danger" style="padding:8px">Xóa dữ liệu & Chơi lại từ đầu</button>
     <button id="btnCloseModal" class="act-btn">Đóng</button>
     <input id="spriteInput" type="file" accept="image/*" style="display:none">
+    <input id="updateInput" type="file" accept=".html,text/html" style="display:none">
   </div>
 </div>
 
@@ -1892,6 +1919,73 @@
   document.getElementById('btnAutoBuy').onclick = (e) => {
     autoUpgradeTower = !autoUpgradeTower;
     e.target.textContent = `Tự động nâng Tháp: ${autoUpgradeTower ? 'Bật' : 'Tắt'}`;
+  };
+
+  function openUpdaterDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('tu_tien_updater_db', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('pkg');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveLocalUpdate(newHtml) {
+    const db = await openUpdaterDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('pkg', 'readwrite');
+      tx.objectStore('pkg').put(newHtml, 'override_html');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function clearLocalUpdate() {
+    const db = await openUpdaterDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('pkg', 'readwrite');
+      tx.objectStore('pkg').delete('override_html');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  if (window.__TU_TIEN_BOOTED__) {
+    document.getElementById('btnRevertUpdate').style.display = 'block';
+    document.getElementById('verTag').textContent = '(Đã cập nhật trực tiếp)';
+  }
+
+  const updateInput = document.getElementById('updateInput');
+  document.getElementById('btnDirectUpdate').onclick = () => updateInput.click();
+  updateInput.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const text = String(reader.result || '');
+      if (!text.includes('<html') && !text.includes('<!DOCTYPE')) {
+        alert('File không hợp lệ! Hãy chọn đúng file .html của game.');
+        return;
+      }
+      try {
+        persistLocalSave();
+        await saveLocalUpdate(text);
+        window.__TU_TIEN_BOOTED__ = true;
+        document.open();
+        document.write(text);
+        document.close();
+      } catch {
+        alert('Không thể lưu bản cập nhật vào trình duyệt.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  document.getElementById('btnRevertUpdate').onclick = async () => {
+    if (!confirm('Gỡ bản cập nhật cục bộ và quay về bản gốc trên web?')) return;
+    await clearLocalUpdate();
+    window.__TU_TIEN_BOOTED__ = false;
+    location.reload();
   };
 
   const spriteInput = document.getElementById('spriteInput');
