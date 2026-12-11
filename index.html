@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 78;
+  window.__CURRENT_GAME_VER__ = 81;
   try {
     localStorage.removeItem('tu_tien_override_html_v1');
     if (window.indexedDB && indexedDB.deleteDatabase) {
@@ -42,7 +42,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v7.8</title>
+<title>Tu Tiên Thủ Tháp v8.1</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -761,7 +761,7 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v7.8 • Quái cân bằng (1.05)</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v8.1 • Giới Hạn Tiềm Năng & Bảng Mới</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
@@ -877,13 +877,56 @@
     { id: 'linh_phu_chan_thien', short: 'Linh Phù', name: 'Linh Phù Chấn Thiên', desc: 'Choáng 4s & nổ 16× sát thương toàn bản đồ', cd: 78, unlockRealm: 6, color: '#fde047' }
   ];
 
+  const STAT_CAP_PER_ITEM = 100;
   const STAT_DEFS = [
-    { key: 'str', name: 'Công Lực', color: '#f87171', desc: '+8% toàn bộ sát thương mỗi điểm' },
-    { key: 'int', name: 'Linh Căn', color: '#38bdf8', desc: '+12% tốc độ tụ Linh Khí & Kinh Nghiệm' },
-    { key: 'agi', name: 'Thân Pháp', color: '#4ade80', desc: '+2.5% tốc độ đánh toàn đội & giảm hồi chiêu' },
-    { key: 'vit', name: 'Khí Huyết', color: '#fbbf24', desc: '+15% Máu tối đa & hồi máu Tháp' },
-    { key: 'luk', name: 'Cơ Duyên', color: '#c084fc', desc: '+10% Linh Thạch rơi & +0.5% Bạo Kích' }
+    { key: 'str', name: 'Công Lực', color: '#f87171', desc: '+8% toàn bộ sát thương mỗi điểm (Tối đa 100)' },
+    { key: 'int', name: 'Linh Căn', color: '#38bdf8', desc: '+12% tốc độ tụ Linh Khí & Kinh Nghiệm (Tối đa 100)' },
+    { key: 'agi', name: 'Thân Pháp', color: '#4ade80', desc: '+2.5% tốc độ đánh toàn đội & giảm hồi chiêu (Tối đa 100)' },
+    { key: 'vit', name: 'Khí Huyết', color: '#fbbf24', desc: '+15% Máu tối đa & hồi máu Tháp (Tối đa 100)' },
+    { key: 'luk', name: 'Cơ Duyên', color: '#c084fc', desc: '+10% Linh Thạch rơi & +0.5% Bạo Kích (Tối đa 100)' }
   ];
+
+  const ADV_STAT_DEFS = [
+    { key: 'dao', name: 'Đạo Lực', color: '#fb7185', desc: '+18% toàn bộ sát thương mỗi điểm (Tối đa 100)' },
+    { key: 'soul', name: 'Nguyên Thần', color: '#60a5fa', desc: '+22% tốc độ tụ Linh Khí & XP mỗi điểm (Tối đa 100)' },
+    { key: 'body', name: 'Đạo Thể', color: '#34d399', desc: '+4% tốc độ đánh & giảm hồi chiêu (Tối đa 100)' },
+    { key: 'genesis', name: 'Tạo Hóa', color: '#fde047', desc: '+25% Máu Tháp & hồi phục mỗi điểm (Tối đa 100)' },
+    { key: 'infinity', name: 'Vô Cực', color: '#e879f9', desc: '+20% Linh Thạch & +1% Bạo Kích (Tối đa 100)' }
+  ];
+
+  function activeStatListForBoard() {
+    return (save.statBoardTier || 1) >= 2 ? ADV_STAT_DEFS : STAT_DEFS;
+  }
+
+  function activeStatMapForBoard() {
+    return (save.statBoardTier || 1) >= 2 ? save.advStats : save.stats;
+  }
+
+  function areAllStatsMaxedInBoard() {
+    const defs = activeStatListForBoard();
+    const map = activeStatMapForBoard();
+    return defs.every((d) => (map[d.key] || 0) >= STAT_CAP_PER_ITEM);
+  }
+
+  function checkAndAdvanceStatBoard() {
+    if (areAllStatsMaxedInBoard()) {
+      save.statBoardTier = (save.statBoardTier || 1) + 1;
+      if (save.statBoardTier === 2) {
+        save.advStats = { dao: 0, soul: 0, body: 0, genesis: 0, infinity: 0 };
+      } else {
+        save.stats = { str: 0, int: 0, agi: 0, vit: 0, luk: 0 };
+        save.advStats = { dao: 0, soul: 0, body: 0, genesis: 0, infinity: 0 };
+      }
+      rt.realmFlash = 1.8;
+      rt.breakthroughMsg = {
+        text: `ĐÃ NÂNG MAX HẾT — MỞ BẢNG TIỀM NĂNG MỚI (BẢNG ${save.statBoardTier})!`,
+        life: 3.2,
+        good: true
+      };
+      return true;
+    }
+    return false;
+  }
 
   const RELIC_DEFS = [
     // Mục Lv.1 - Hạ Phẩm Cổ Vật
@@ -920,6 +963,33 @@
     { key: 'castle', name: 'Xây Tháp', base: 5, step: 5, getVal: () => save.castleLevel, rewardJade: 3, rewardPts: 1 },
     { key: 'realm', name: 'Đột Phá', base: 1, step: 1, getVal: () => save.realm, rewardJade: 5, rewardPts: 2 },
     { key: 'level', name: 'Tu Luyện Cấp', base: 5, step: 5, getVal: () => save.level, rewardJade: 3, rewardPts: 2 }
+  ];
+
+  const PET_DEFS = [
+    { id: 'linh_ho_lua', name: 'Linh Hồ Hỏa Dực', color: '#fb923c', role: 'Tăng sát thương & đánh phụ trợ', baseCost: 1200, baseDmg: 18, interval: 1.05, kind: 'orb' },
+    { id: 'thanh_loan_kiem', name: 'Thanh Loan Kiếm Linh', color: '#38bdf8', role: 'Tăng tốc đánh & chém kiếm khí', baseCost: 8500, baseDmg: 45, interval: 0.88, kind: 'slash' },
+    { id: 'huyen_vu_tran', name: 'Huyền Vũ Trấn Tháp', color: '#34d399', role: 'Tăng máu Tháp & hộ vệ', baseCost: 45000, baseDmg: 95, interval: 1.35, kind: 'orb' },
+    { id: 'ky_lan_linh_thach', name: 'Kỳ Lân Tụ Bảo', color: '#facc15', role: 'Tăng Linh Thạch & Linh Khí', baseCost: 220000, baseDmg: 190, interval: 1.15, kind: 'bolt' },
+    { id: 'phung_hoang_niets', name: 'Phượng Hoàng Niết Bàn', color: '#f87171', role: 'Bạo kích & thiêu đốt diện rộng', baseCost: 1200000, baseDmg: 460, interval: 1.10, kind: 'orb' },
+    { id: 'vo_cuc_long', name: 'Vô Cực Hỗn Độn Long', color: '#e879f9', role: 'Tiến hóa vô hạn tối thượng', baseCost: 6500000, baseDmg: 1250, interval: 0.92, kind: 'bolt' }
+  ];
+
+  const ITEM_DEFS = [
+    { id: 'tru_tien_kiem', name: 'Tru Tiên Kiếm Phổ', color: '#7dd3fc', role: 'Tiến hóa vô hạn • +16% DMG/cấp', baseCost: 900, stat: 'dmg' },
+    { id: 'can_khon_dinh', name: 'Càn Khôn Luyện Đỉnh', color: '#f59e0b', role: 'Tiến hóa vô hạn • +14% Khí & XP/cấp', baseCost: 1400, stat: 'qi' },
+    { id: 'van_bao_luan', name: 'Vạn Bảo Tụ Tài Luân', color: '#facc15', role: 'Tiến hóa vô hạn • +15% Linh Thạch/cấp', baseCost: 1800, stat: 'gold' },
+    { id: 'huyen_thien_giap', name: 'Huyền Thiên Trấn Giáp', color: '#4ade80', role: 'Tiến hóa vô hạn • +18% Máu Tháp/cấp', baseCost: 2400, stat: 'hp' },
+    { id: 'tu_linh_tran', name: 'Tụ Linh Tốc Trận Đồ', color: '#2dd4bf', role: 'Tiến hóa vô hạn • +3.5% Tốc Đánh/cấp', baseCost: 3500, stat: 'spd' },
+    { id: 'luan_hoi_chau', name: 'Luân Hồi Tạo Hóa Châu', color: '#c084fc', role: 'Tiến hóa vô hạn • +12% Toàn Năng/cấp', baseCost: 8000, stat: 'all' }
+  ];
+
+  const SPIN_POOL = [
+    { label: '+1 Cấp Pet Ngẫu Nhiên', color: '#fb923c', type: 'pet_lv' },
+    { label: '+15 Tiên Ngọc', color: '#2dd4bf', type: 'jade', amount: 15 },
+    { label: '+1 Vật Phẩm Ngẫu Nhiên', color: '#38bdf8', type: 'item_lv' },
+    { label: '+2 Điểm Tiềm Năng', color: '#4ade80', type: 'pts', amount: 2 },
+    { label: '+2 Lượt Quay Miễn Phí', color: '#facc15', type: 'spins', amount: 2 },
+    { label: '+1 Cấp Pet + 20 Ngọc', color: '#e879f9', type: 'pet_and_jade' }
   ];
 
   const SPRITE_ATLAS = {
@@ -1104,6 +1174,8 @@
       totalKills: 0, critLevel: 0, karma: 0,
       xp: 0, level: 1, statPoints: 0,
       stats: { str: 0, int: 0, agi: 0, vit: 0, luk: 0 },
+      statBoardTier: 1,
+      advStats: { dao: 0, soul: 0, body: 0, genesis: 0, infinity: 0 },
       relics: { bell: 0, mirror: 0, cauldron: 0, orb: 0, sword_soul: 0, heaven_seal: 0, chaos_lotus: 0, dao_heart: 0 },
       quests: { wave: 0, kills: 0, castle: 0, realm: 0, level: 0 },
       btBonus: 0,
@@ -1111,6 +1183,10 @@
       worldIdx: 0,
       rebirthPoints: 0,
       boundlessCultLevel: 0,
+      pets: { linh_ho_lua: 1, thanh_loan_kiem: 0, huyen_vu_tran: 0, ky_lan_linh_thach: 0, phung_hoang_niets: 0, vo_cuc_long: 0 },
+      items: { tru_tien_kiem: 0, can_khon_dinh: 0, van_bao_luan: 0, huyen_thien_giap: 0, tu_linh_tran: 0, luan_hoi_chau: 0 },
+      petSpins: 0,
+      freeSpins: 3,
       lastSavedAt: Date.now()
     };
   }
@@ -1142,12 +1218,23 @@
         level: Math.max(1, Number(r.level) || 1),
         statPoints: Math.max(0, Number(r.statPoints) || 0),
         stats: {
-          str: Math.max(0, Number(st.str) || 0),
-          int: Math.max(0, Number(st.int) || 0),
-          agi: Math.max(0, Number(st.agi) || 0),
-          vit: Math.max(0, Number(st.vit) || 0),
-          luk: Math.max(0, Number(st.luk) || 0)
+          str: Math.max(0, Math.min(100, Number(st.str) || 0)),
+          int: Math.max(0, Math.min(100, Number(st.int) || 0)),
+          agi: Math.max(0, Math.min(100, Number(st.agi) || 0)),
+          vit: Math.max(0, Math.min(100, Number(st.vit) || 0)),
+          luk: Math.max(0, Math.min(100, Number(st.luk) || 0))
         },
+        statBoardTier: Math.max(1, Number(r.statBoardTier) || 1),
+        advStats: (() => {
+          const a = (r.advStats && typeof r.advStats === 'object') ? r.advStats : {};
+          return {
+            dao: Math.max(0, Math.min(100, Number(a.dao) || 0)),
+            soul: Math.max(0, Math.min(100, Number(a.soul) || 0)),
+            body: Math.max(0, Math.min(100, Number(a.body) || 0)),
+            genesis: Math.max(0, Math.min(100, Number(a.genesis) || 0)),
+            infinity: Math.max(0, Math.min(100, Number(a.infinity) || 0))
+          };
+        })(),
         relics: {
           bell: Math.max(0, Number(rl.bell) || 0),
           mirror: Math.max(0, Number(rl.mirror) || 0),
@@ -1170,6 +1257,32 @@
         worldIdx: Math.min(2, Math.max(0, Number(r.worldIdx) || 0)),
         rebirthPoints: Math.max(0, Number(r.rebirthPoints) || 0),
         boundlessCultLevel: Math.max(0, Number(r.boundlessCultLevel) || 0),
+        pets: (() => {
+          const p = (r.pets && typeof r.pets === 'object') ? r.pets : {};
+          const out = {
+            linh_ho_lua: Math.max(0, Number(p.linh_ho_lua ?? 1) || 0),
+            thanh_loan_kiem: Math.max(0, Number(p.thanh_loan_kiem) || 0),
+            huyen_vu_tran: Math.max(0, Number(p.huyen_vu_tran) || 0),
+            ky_lan_linh_thach: Math.max(0, Number(p.ky_lan_linh_thach) || 0),
+            phung_hoang_niets: Math.max(0, Number(p.phung_hoang_niets) || 0),
+            vo_cuc_long: Math.max(0, Number(p.vo_cuc_long) || 0)
+          };
+          if (Object.values(out).every((v) => !v)) out.linh_ho_lua = 1;
+          return out;
+        })(),
+        items: (() => {
+          const it = (r.items && typeof r.items === 'object') ? r.items : {};
+          return {
+            tru_tien_kiem: Math.max(0, Number(it.tru_tien_kiem) || 0),
+            can_khon_dinh: Math.max(0, Number(it.can_khon_dinh) || 0),
+            van_bao_luan: Math.max(0, Number(it.van_bao_luan) || 0),
+            huyen_thien_giap: Math.max(0, Number(it.huyen_thien_giap) || 0),
+            tu_linh_tran: Math.max(0, Number(it.tu_linh_tran) || 0),
+            luan_hoi_chau: Math.max(0, Number(it.luan_hoi_chau) || 0)
+          };
+        })(),
+        petSpins: Math.max(0, Number(r.petSpins) || 0),
+        freeSpins: Math.max(0, Number(r.freeSpins ?? 3) || 0),
         lastSavedAt: Number(r.lastSavedAt) || Date.now()
       };
     } catch { return defaultSave(); }
@@ -1218,7 +1331,43 @@
     return { ...baseTier, evoStage, transcend, name, nextEvoLv: evoStage * 5 + 1, evoMult: Math.pow(1.28, evoStage - 1) };
   }
 
-  function unitEvoStars(level) { return Math.floor(level / 30); }
+  function unitEvoStars(level) { return Math.floor(level / 20); }
+  function infiniteEvoMult(level, perStarBase = 1.65, perLvBase = 1.14) {
+    const lv = Math.max(0, Number(level) || 0);
+    if (lv <= 0) return 1;
+    const stars = Math.floor(lv / 20);
+    return Math.pow(perLvBase, lv) * Math.pow(perStarBase, stars);
+  }
+  function petDmgMult() {
+    let m = 1;
+    for (const p of PET_DEFS) {
+      const lv = (save.pets && save.pets[p.id]) || 0;
+      if (lv > 0) m *= 1 + lv * 0.08 + unitEvoStars(lv) * 0.45;
+    }
+    return m;
+  }
+  function itemDmgMult() {
+    const it = save.items || {};
+    const m1 = 1 + (it.tru_tien_kiem || 0) * 0.16 + unitEvoStars(it.tru_tien_kiem || 0) * 0.5;
+    const m2 = 1 + (it.luan_hoi_chau || 0) * 0.12 + unitEvoStars(it.luan_hoi_chau || 0) * 0.4;
+    return m1 * m2;
+  }
+  function itemGoldMult() {
+    const it = save.items || {};
+    return 1 + (it.van_bao_luan || 0) * 0.15 + (it.luan_hoi_chau || 0) * 0.10 + unitEvoStars(it.van_bao_luan || 0) * 0.35;
+  }
+  function itemQiXpMult() {
+    const it = save.items || {};
+    return 1 + (it.can_khon_dinh || 0) * 0.14 + (it.luan_hoi_chau || 0) * 0.10 + unitEvoStars(it.can_khon_dinh || 0) * 0.35;
+  }
+  function itemHpMult() {
+    const it = save.items || {};
+    return 1 + (it.huyen_thien_giap || 0) * 0.18 + (it.luan_hoi_chau || 0) * 0.10 + unitEvoStars(it.huyen_thien_giap || 0) * 0.4;
+  }
+  function itemSpdMult() {
+    const it = save.items || {};
+    return 1 + (it.tu_linh_tran || 0) * 0.035 + unitEvoStars(it.tu_linh_tran || 0) * 0.12;
+  }
   function relicDmgMult() {
     return 1
       + (save.relics.bell || 0) * 0.12
@@ -1250,13 +1399,13 @@
   }
   function relicCost(def, lv) { return Math.round(def.baseCost * Math.pow(2.25, lv)); }
 
-  function strMult() { return 1 + save.stats.str * 0.07; }
-  function intMult() { return 1 + save.stats.int * 0.10; }
-  function agiSpeedMult() { return (1 + save.stats.agi * 0.02) * relicSpdMult(); }
-  function vitMult() { return (1 + save.stats.vit * 0.12) * relicHpMult(); }
+  function strMult() { return (1 + save.stats.str * 0.07 + ((save.advStats && save.advStats.dao) || 0) * 0.18) * Math.pow(1.25, Math.max(0, (save.statBoardTier || 1) - 1)); }
+  function intMult() { return 1 + save.stats.int * 0.10 + ((save.advStats && save.advStats.soul) || 0) * 0.22; }
+  function agiSpeedMult() { return (1 + save.stats.agi * 0.02 + ((save.advStats && save.advStats.body) || 0) * 0.04) * relicSpdMult() * itemSpdMult(); }
+  function vitMult() { return (1 + save.stats.vit * 0.12 + ((save.advStats && save.advStats.genesis) || 0) * 0.25) * relicHpMult() * itemHpMult(); }
   function lukGoldMult() {
     const pillGold = (rt.buffs.goldPill > 0 ? 2.0 : 1) * (rt.buffs.divine_break > 0 ? 3.0 : 1);
-    return (1 + save.stats.luk * 0.08) * relicResMult() * relicGoldExtraMult() * pillGold;
+    return (1 + save.stats.luk * 0.08 + ((save.advStats && save.advStats.infinity) || 0) * 0.20) * relicResMult() * relicGoldExtraMult() * itemGoldMult() * pillGold;
   }
 
   const GREAT_WORLDS = ['Phàm Giới', 'Tiên Giới', 'Hoàng Giới'];
@@ -1287,7 +1436,7 @@
   function playerLevelDamageMult(level) { return 1 + (level - 1) * 0.045; }
   function xpFromKill(wave, isBoss) {
     const imm = rt.buffs.immortal_qi > 0 ? 2.5 : 1;
-    return Math.max(1, Math.round((1.5 + wave * 0.45) * (isBoss ? 16 : 1) * intMult() * relicXpMult() * boundlessCultMult() * imm));
+    return Math.max(1, Math.round((1.5 + wave * 0.45) * (isBoss ? 16 : 1) * intMult() * relicXpMult() * itemQiXpMult() * boundlessCultMult() * imm));
   }
   function castleMaxHp(level) { return 120 * Math.pow(1.34, level - 1) * towerEvoInfo(level).evoMult * vitMult(); }
   function castleUpgradeCost(level) { return 750 * Math.pow(1.92, level - 1); }
@@ -1299,7 +1448,7 @@
   }
   function qiPerSecond() {
     const pillQi = (rt.buffs.qiPill > 0 ? 2.0 : 1) * (rt.buffs.immortal_qi > 0 ? 3.5 : 1);
-    return 1.2 * Math.pow(1.95, save.realm) * (1 + save.wave * 0.05) * intMult() * relicResMult() * boundlessCultMult() * pillQi;
+    return 1.2 * Math.pow(1.95, save.realm) * (1 + save.wave * 0.05) * intMult() * relicResMult() * itemQiXpMult() * boundlessCultMult() * pillQi;
   }
 
   function heroCostSingle(def, level) {
@@ -1334,7 +1483,7 @@
     const pillDmg = (rt.buffs.furyPill > 0 ? 1.8 : 1) * (rt.buffs.war_god_pill > 0 ? 2.6 : 1);
     let aura = 1;
     if (def.ability !== 'aura') aura = 1 + (save.heroes['cam_su'] || 0) * 0.012;
-    return def.baseDmg * mult * earlyBoost * evoMult * towerMult * realmMult * weaponMult * karma * worldPowerMult() * boundlessCultMult() * playerLevelDamageMult(save.level) * strMult() * relicDmgMult() * pillDmg * aura;
+    return def.baseDmg * mult * earlyBoost * evoMult * towerMult * realmMult * weaponMult * karma * worldPowerMult() * boundlessCultMult() * petDmgMult() * itemDmgMult() * playerLevelDamageMult(save.level) * strMult() * relicDmgMult() * pillDmg * aura;
   }
 
   function bestHeroDmg() {
@@ -1676,6 +1825,26 @@
       }
     });
 
+    PET_DEFS.forEach((pDef, pIdx) => {
+      const pLv = (save.pets && save.pets[pDef.id]) || 0;
+      if (pLv <= 0 || rt.monsters.length === 0) return;
+      const pKey = 'pet_' + pDef.id;
+      const pCd = (rt.heroCooldowns[pKey] || 0) - dt * atkSpd;
+      if (pCd <= 0) {
+        rt.heroCooldowns[pKey] = pDef.interval;
+        const target = [...rt.monsters].sort((a, b) => a.x - b.x)[0];
+        if (target) {
+          const px = WALL_X - 70 + Math.cos(rt.time * 2.2 + pIdx) * 38;
+          const py = GROUND_Y - 165 + Math.sin(rt.time * 2.6 + pIdx * 1.4) * 45;
+          const pDmg = pDef.baseDmg * infiniteEvoMult(pLv, 1.85, 1.18) * Math.pow(1.45, save.realm) * worldPowerMult() * boundlessCultMult();
+          applyDamage(target, pDmg, false);
+          rt.projectiles.push({ x: px, y: py, targetId: target.id, tx: target.x, ty: target.y, speed: 680, color: pDef.color, kind: pDef.kind, enemy: false });
+        }
+      } else {
+        rt.heroCooldowns[pKey] = Math.max(0, pCd);
+      }
+    });
+
     const frozen = rt.skillFx.some((f) => f.id === 'cuu_thien_huyen_bang' && f.life > 0);
     const taiji = rt.skillFx.some((f) => f.id === 'thai_cuc_tran' && f.life > 0);
 
@@ -1977,6 +2146,20 @@
       const col = Math.floor(idx / HEROES_PER_ROW), row = idx % HEROES_PER_ROW;
       const x = WALL_X - 160 + col * 36, y = GROUND_Y - 76 - row * 48;
       if (!drawCachedSprite(ctx, def.spriteId, x, y, 42, 42)) drawProceduralUnit(ctx, def, x, y, 36);
+    });
+
+    PET_DEFS.forEach((pDef, pIdx) => {
+      const pLv = (save.pets && save.pets[pDef.id]) || 0;
+      if (pLv <= 0) return;
+      const px = WALL_X - 70 + Math.cos(rt.time * 2.2 + pIdx) * 38;
+      const py = GROUND_Y - 165 + Math.sin(rt.time * 2.6 + pIdx * 1.4) * 45;
+      ctx.save();
+      ctx.fillStyle = pDef.color;
+      ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(px + 5, py - 3, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     });
 
     for (const m of rt.monsters) {
@@ -2358,6 +2541,8 @@
         <div class="panel-head">
           <div class="sub-tabs">
             <button class="sub-btn ${alchemyTab === 'relics' ? 'active' : ''}" id="tabRelics">Cổ Vật</button>
+            <button class="sub-btn ${alchemyTab === 'items' ? 'active' : ''}" id="tabItems">Vật Phẩm</button>
+            <button class="sub-btn ${alchemyTab === 'pets' ? 'active' : ''}" id="tabPets">Pet & Quay</button>
             <button class="sub-btn ${alchemyTab === 'pills' ? 'active' : ''}" id="tabPills">Đan Dược</button>
           </div>
           <div id="alchJade" style="font-size:11px;color:#2dd4bf;font-weight:800"></div>
@@ -2365,6 +2550,8 @@
         <div id="alchemySections"></div>`;
 
       document.getElementById('tabRelics').onclick = () => { alchemyTab = 'relics'; renderMainPanel(); };
+      document.getElementById('tabItems').onclick = () => { alchemyTab = 'items'; renderMainPanel(); };
+      document.getElementById('tabPets').onclick = () => { alchemyTab = 'pets'; renderMainPanel(); };
       document.getElementById('tabPills').onclick = () => { alchemyTab = 'pills'; renderMainPanel(); };
 
       const wrap = document.getElementById('alchemySections');
@@ -2382,7 +2569,103 @@
         sec.innerHTML = `<div class="sec-head" style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;font-size:11px;font-weight:800;color:#cbd5e1"><span>${t.label}</span><span class="sec-status"></span></div><div class="grid-2"></div>`;
         const grid = sec.querySelector('.grid-2');
 
-        if (alchemyTab === 'relics') {
+        if (alchemyTab === 'items') {
+          if (t.lv === 1) {
+            const qLower = searchQuery.trim().toLowerCase();
+            for (const it of ITEM_DEFS.filter((x) => !qLower || x.name.toLowerCase().includes(qLower) || x.role.toLowerCase().includes(qLower))) {
+              const card = document.createElement('div');
+              card.className = 'card';
+              card.dataset.iid = it.id;
+              card.innerHTML = `
+                <div class="slot-thumb anim-bob">${buildSlotSvg('tower', it.color, 'turret')}</div>
+                <div class="card-info" style="flex:1">
+                  <div class="card-title" style="color:${it.color}"></div>
+                  <div class="card-sub">${it.role}</div>
+                </div>
+                <button class="act-btn primary"></button>`;
+              card.querySelector('button').onclick = () => {
+                const lv = (save.items && save.items[it.id]) || 0;
+                const cost = it.baseCost * Math.pow(1.45, lv);
+                if (save.gold < cost) return;
+                save.gold -= cost;
+                save.items[it.id] = lv + 1;
+                if (it.stat === 'hp' || it.stat === 'all') syncCastleHp();
+                persistLocalSave(); updateUiLive();
+              };
+              grid.appendChild(card);
+            }
+          }
+        } else if (alchemyTab === 'pets') {
+          if (t.lv === 1) {
+            const spinCard = document.createElement('div');
+            spinCard.className = 'card bt-card';
+            spinCard.style.gridColumn = '1 / -1';
+            spinCard.innerHTML = `
+              <div class="slot-thumb anim-bob">${buildSlotSvg('pill', '#facc15', 'pill')}</div>
+              <div class="card-info" style="flex:1">
+                <div class="card-title c-amber" id="spinEventTitle">Sự Kiện Vòng Quay Pet</div>
+                <div class="card-sub" id="spinEventSub"></div>
+              </div>
+              <button id="btnSpinPet" class="act-btn gold">Quay Pet</button>`;
+            spinCard.querySelector('#btnSpinPet').onclick = () => {
+              const hasFree = (save.freeSpins || 0) > 0;
+              const spinCostJade = 20;
+              if (!hasFree && save.jade < spinCostJade) return;
+              if (hasFree) save.freeSpins -= 1;
+              else save.jade -= spinCostJade;
+              save.petSpins = (save.petSpins || 0) + 1;
+              const pick = SPIN_POOL[Math.floor(Math.random() * SPIN_POOL.length)];
+              if (pick.type === 'pet_lv') {
+                const p = PET_DEFS[Math.floor(Math.random() * PET_DEFS.length)];
+                save.pets[p.id] = (save.pets[p.id] || 0) + 1;
+                rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: `Quay trúng +1 ${p.name}!`, life: 2.2, color: p.color, big: true });
+              } else if (pick.type === 'jade') {
+                save.jade += pick.amount;
+                rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: `+${pick.amount} Tiên Ngọc`, life: 2, color: '#2dd4bf', big: true });
+              } else if (pick.type === 'item_lv') {
+                const it = ITEM_DEFS[Math.floor(Math.random() * ITEM_DEFS.length)];
+                save.items[it.id] = (save.items[it.id] || 0) + 1;
+                rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: `+1 ${it.name}`, life: 2, color: it.color, big: true });
+              } else if (pick.type === 'pts') {
+                save.statPoints += pick.amount;
+                rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: `+${pick.amount} Điểm Tiềm Năng`, life: 2, color: '#4ade80', big: true });
+              } else if (pick.type === 'spins') {
+                save.freeSpins += pick.amount;
+                rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: `+${pick.amount} Lượt Quay Miễn Phí`, life: 2, color: '#facc15', big: true });
+              } else {
+                const p = PET_DEFS[Math.floor(Math.random() * PET_DEFS.length)];
+                save.pets[p.id] = (save.pets[p.id] || 0) + 1;
+                save.jade += 20;
+                rt.texts.push({ x: CANVAS_W / 2 + 60, y: 145, value: `Đại Cát: +1 ${p.name} & +20 Ngọc!`, life: 2.4, color: '#e879f9', big: true });
+              }
+              persistLocalSave(); updateUiLive();
+            };
+            grid.appendChild(spinCard);
+
+            const qLower = searchQuery.trim().toLowerCase();
+            for (const p of PET_DEFS.filter((x) => !qLower || x.name.toLowerCase().includes(qLower) || x.role.toLowerCase().includes(qLower))) {
+              const card = document.createElement('div');
+              card.className = 'card';
+              card.dataset.petid = p.id;
+              card.innerHTML = `
+                <div class="slot-thumb anim-bob">${buildSlotSvg('hero', p.color, 'hero')}</div>
+                <div class="card-info" style="flex:1">
+                  <div class="card-title" style="color:${p.color}"></div>
+                  <div class="card-sub">${p.role}</div>
+                </div>
+                <button class="act-btn primary"></button>`;
+              card.querySelector('button').onclick = () => {
+                const lv = (save.pets && save.pets[p.id]) || 0;
+                const cost = p.baseCost * Math.pow(1.48, lv);
+                if (save.gold < cost) return;
+                save.gold -= cost;
+                save.pets[p.id] = lv + 1;
+                persistLocalSave(); updateUiLive();
+              };
+              grid.appendChild(card);
+            }
+          }
+        } else if (alchemyTab === 'relics') {
           const qLower = searchQuery.trim().toLowerCase();
           for (const r of RELIC_DEFS.filter((x) => x.unlockLv === t.lv && (!qLower || r.name.toLowerCase().includes(qLower) || r.desc.toLowerCase().includes(qLower)))) {
             const card = document.createElement('div');
@@ -2482,7 +2765,9 @@
 
         const list = document.getElementById('statsList');
         const qLower = searchQuery.trim().toLowerCase();
-        for (const st of STAT_DEFS) {
+        const curDefs = activeStatListForBoard();
+        const curMap = activeStatMapForBoard();
+        for (const st of curDefs) {
           if (qLower && !st.name.toLowerCase().includes(qLower) && !st.desc.toLowerCase().includes(qLower)) continue;
           const row = document.createElement('div');
           row.className = 'stat-row';
@@ -2500,12 +2785,19 @@
             </div>`;
           row.querySelectorAll('button').forEach((b) => {
             b.onclick = () => {
-              const add = b.dataset.add === 'max' ? save.statPoints : Math.min(save.statPoints, Number(b.dataset.add));
+              const curVal = curMap[st.key] || 0;
+              const room = Math.max(0, STAT_CAP_PER_ITEM - curVal);
+              if (room <= 0 || save.statPoints <= 0) return;
+              const want = b.dataset.add === 'max' ? room : Number(b.dataset.add);
+              const add = Math.min(save.statPoints, room, want);
               if (add <= 0) return;
               save.statPoints -= add;
-              save.stats[st.key] += add;
-              if (st.key === 'vit') syncCastleHp();
-              persistLocalSave(); updateUiLive();
+              curMap[st.key] = curVal + add;
+              if (st.key === 'vit' || st.key === 'genesis') syncCastleHp();
+              const movedBoard = checkAndAdvanceStatBoard();
+              persistLocalSave();
+              if (movedBoard) renderMainPanel();
+              updateUiLive();
             };
           });
           list.appendChild(row);
@@ -2697,7 +2989,41 @@
             : `<span class="tier-badge closed">Cần Lv.${reqLv}</span>`;
         }
         const cards = Array.from(sec.querySelectorAll('.card'));
-        if (alchemyTab === 'relics') {
+        if (alchemyTab === 'items') {
+          for (const card of cards) {
+            const it = ITEM_DEFS.find((x) => x.id === card.dataset.iid);
+            if (!it) continue;
+            const lv = (save.items && save.items[it.id]) || 0;
+            const stars = unitEvoStars(lv);
+            const cost = it.baseCost * Math.pow(1.45, lv);
+            card.className = 'card';
+            card.querySelector('.card-title').textContent = `${it.name} (Lv.${lv}${stars > 0 ? ` ★${stars}` : ''})`;
+            const b = card.querySelector('button');
+            b.textContent = fmt(cost);
+            b.disabled = save.gold < cost;
+          }
+        } else if (alchemyTab === 'pets') {
+          const spSub = sec.querySelector('#spinEventSub');
+          const spBtn = sec.querySelector('#btnSpinPet');
+          if (spSub && spBtn) {
+            const fSpins = save.freeSpins || 0;
+            spSub.textContent = `Lượt miễn phí: ${fSpins} • Hoặc 20 Ngọc/lượt • Đã quay: ${save.petSpins || 0} lần`;
+            spBtn.textContent = fSpins > 0 ? `Quay (${fSpins} Free)` : 'Quay (20 Ngọc)';
+            spBtn.disabled = fSpins <= 0 && save.jade < 20;
+          }
+          for (const card of cards) {
+            const p = PET_DEFS.find((x) => x.id === card.dataset.petid);
+            if (!p) continue;
+            const lv = (save.pets && save.pets[p.id]) || 0;
+            const stars = unitEvoStars(lv);
+            const cost = p.baseCost * Math.pow(1.48, lv);
+            card.className = 'card';
+            card.querySelector('.card-title').textContent = `${p.name} (Lv.${lv}${stars > 0 ? ` ★${stars}` : ''})`;
+            const b = card.querySelector('button');
+            b.textContent = lv === 0 ? `Mở (${fmt(cost)})` : fmt(cost);
+            b.disabled = save.gold < cost;
+          }
+        } else if (alchemyTab === 'relics') {
           for (const card of cards) {
             const r = RELIC_DEFS.find((x) => x.key === card.dataset.rkey);
             if (!r) continue;
@@ -2730,10 +3056,13 @@
       if (statsTab === 'points') {
         const reqXp = xpForLevel(save.level);
         const pct = Math.min(100, (save.xp / reqXp) * 100);
-        const spent = Object.values(save.stats).reduce((a, b) => a + b, 0);
+        const curDefs = activeStatListForBoard();
+        const curMap = activeStatMapForBoard();
+        const spent = Object.values(curMap).reduce((a, b) => a + b, 0);
+        const capTotal = curDefs.length * STAT_CAP_PER_ITEM;
         const xpText = document.getElementById('xpText');
         if (!xpText) return;
-        xpText.innerHTML = `<strong class="c-emerald">Cấp ${save.level}</strong> • XP ${fmt(save.xp)} / ${fmt(reqXp)}`;
+        xpText.innerHTML = `<strong class="c-emerald">Bảng ${save.statBoardTier || 1} • Lv.${save.level}</strong> • Đã nâng ${spent}/${capTotal}`;
         document.getElementById('ptsText').textContent = `Điểm dư: ${save.statPoints}`;
         document.getElementById('btnResetStats').disabled = spent === 0;
         document.getElementById('xpFill').style.width = `${pct}%`;
@@ -2741,14 +3070,15 @@
         const list = document.getElementById('statsList');
         const rows = Array.from(list.querySelectorAll('.stat-row'));
         for (const row of rows) {
-          const st = STAT_DEFS.find((s) => s.key === row.dataset.skey);
+          const st = curDefs.find((s) => s.key === row.dataset.skey);
           if (!st) continue;
-          const val = save.stats[st.key] || 0;
-          row.querySelector('.card-title').textContent = `${st.name}: ${val}`;
+          const val = curMap[st.key] || 0;
+          const atCap = val >= STAT_CAP_PER_ITEM;
+          row.querySelector('.card-title').textContent = `${st.name}: ${val} / ${STAT_CAP_PER_ITEM}${atCap ? ' (MAX)' : ''}`;
           const btns = row.querySelectorAll('button');
-          btns[0].disabled = save.statPoints < 1;
-          btns[1].disabled = save.statPoints < 10;
-          btns[2].disabled = save.statPoints < 1;
+          btns[0].disabled = save.statPoints < 1 || atCap;
+          btns[1].disabled = save.statPoints < 10 || atCap;
+          btns[2].disabled = save.statPoints < 1 || atCap;
         }
       } else {
         const grid = document.getElementById('ampGrid');
@@ -3042,7 +3372,11 @@
   };
 
   const modal = document.getElementById('settingsModal');
-  document.getElementById('btnSettings').onclick = () => modal.classList.add('open');
+  document.getElementById('btnSettings').onclick = () => {
+    const vt = document.getElementById('verTag');
+    if (vt) vt.textContent = 'v8.1 • Giới Hạn Tiềm Năng & Bảng Mới';
+    modal.classList.add('open');
+  };
   document.getElementById('btnCloseModal').onclick = () => modal.classList.remove('open');
   modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
 
@@ -3088,7 +3422,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = 'v7.8 • Quái cân bằng (1.05)';
+    document.getElementById('verTag').textContent = 'v8.1 • Giới Hạn Tiềm Năng & Bảng Mới';
   }
 
   let bgmAudio = null;
