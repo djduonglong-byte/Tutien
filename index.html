@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 46;
+  window.__CURRENT_GAME_VER__ = 47;
   try {
     var lsHtml = localStorage.getItem('tu_tien_override_html_v1');
     if (lsHtml && typeof lsHtml === 'string' && lsHtml.length > 500) {
@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v4.6</title>
+<title>Tu Tiên Thủ Tháp v4.7</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -736,7 +736,7 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v4.6)</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#94a3b8;font-weight:600">(v4.7)</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
@@ -1973,7 +1973,24 @@
 
   const buffBar = document.getElementById('buffBar');
   const skillDock = document.getElementById('skillDock');
-  const mainPanel = document.getElementById('mainPanel');
+  const dom = {
+    mainPanel: document.getElementById('mainPanel'),
+    menuDock: document.querySelector('.menu-dock'),
+    bigMenuGrid: document.getElementById('bigMenuGrid'),
+    menuSearch: document.getElementById('menuSearch'),
+    clearSearchBtn: document.getElementById('btnClearSearch'),
+    sumDmg: document.getElementById('sumDmg'),
+    sumGold: document.getElementById('sumGold'),
+    sumSpd: document.getElementById('sumSpd'),
+    sumTower: document.getElementById('sumTower'),
+    armyFilters: null,
+    buyMults: null,
+    unitsGrid: null,
+    alchemySections: null,
+    statsBody: null,
+    questList: null
+  };
+  const mainPanel = dom.mainPanel;
 
   function renderBuffBar() {
     const tags = [];
@@ -2046,7 +2063,10 @@
         </div>
         <div class="units" id="unitsGrid"></div>`;
 
-      const fBox = document.getElementById('armyFilters');
+      dom.armyFilters = document.getElementById('armyFilters');
+      dom.buyMults = document.getElementById('buyMults');
+      dom.unitsGrid = document.getElementById('unitsGrid');
+      const fBox = dom.armyFilters;
       fBox.innerHTML = '';
       for (const [k, label] of filters) {
         const b = document.createElement('button');
@@ -2055,7 +2075,7 @@
         b.onclick = () => { armyFilter = k; renderMainPanel(); };
         fBox.appendChild(b);
       }
-      const mBox = document.getElementById('buyMults');
+      const mBox = dom.buyMults;
       mBox.innerHTML = '';
       for (const m of mults) {
         const b = document.createElement('button');
@@ -2065,7 +2085,7 @@
         mBox.appendChild(b);
       }
 
-      const grid = document.getElementById('unitsGrid');
+      const grid = dom.unitsGrid;
       grid.innerHTML = '';
       const qLower = searchQuery.trim().toLowerCase();
       for (const u of HEROES) {
@@ -2897,7 +2917,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = '(v4.6 • Cập nhật trực tiếp)';
+    document.getElementById('verTag').textContent = '(v4.7 • Cập nhật trực tiếp)';
   }
 
   let bgmAudio = null;
