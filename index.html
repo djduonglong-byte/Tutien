@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 50;
+  window.__CURRENT_GAME_VER__ = 78;
   try {
     localStorage.removeItem('tu_tien_override_html_v1');
     if (window.indexedDB && indexedDB.deleteDatabase) {
@@ -42,7 +42,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v5.0</title>
+<title>Tu Tiên Thủ Tháp v7.8</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -705,7 +705,8 @@
       <input id="menuSearch" class="menu-search" type="search" placeholder="Tìm nhanh tướng, cổ vật, chỉ số, nhiệm vụ...">
       <div class="menu-quick-actions">
         <button id="btnQuickUpAll" class="q-btn gold">Nâng Đội Hình</button>
-        <button id="btnAutoArmy" class="q-btn">Auto: Tắt</button>
+        <button id="btnAutoArmy" class="q-btn">Auto Nâng: Tắt</button>
+        <button id="btnAutoBreakthrough" class="q-btn">Auto Đột Phá: Tắt</button>
         <button id="btnQuickStats" class="q-btn cyan">Chỉ Số %</button>
         <button id="btnQuickUpload" class="q-btn">+ File</button>
         <button id="btnClearSearch" class="q-btn" style="display:none">Xóa lọc</button>
@@ -760,7 +761,7 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v5.0 • Quái ×1.05/đợt</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v7.8 • Quái cân bằng (1.05)</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
@@ -986,6 +987,7 @@
   let autoSkill = true;
   let autoUpgradeTower = false;
   let autoUpgradeArmy = false;
+  let autoBreakthrough = false;
 
   function openSpriteDb() {
     return new Promise((resolve, reject) => {
@@ -1346,22 +1348,22 @@
 
   function monsterStats(wave) {
     const waveMult = Math.pow(1.05, Math.max(0, wave - 1));
-    const earlyHp = wave <= 6 ? (22 + wave * 10) : (36 * waveMult + 12 * wave);
-    const earlyGold = wave <= 6 ? (24 + wave * 10) : (8.0 * waveMult + 3.0);
-    const earlyQi = wave <= 6 ? (3.5 + wave * 1.2) : (1.8 + wave * 0.55);
-    const earlyTouch = wave <= 6 ? (3.0 + wave * 1.0) : (5.0 * Math.pow(1.05, Math.max(0, wave - 1)) + wave * 0.4);
+    const hpVal = wave <= 6 ? (32 + wave * 18) : (75 * waveMult + 32 * wave);
+    const goldVal = wave <= 6 ? (26 + wave * 11) : (10.5 * waveMult + 4.0);
+    const qiVal = wave <= 6 ? (4.0 + wave * 1.4) : (2.2 + wave * 0.7);
+    const touchVal = wave <= 6 ? (4.5 + wave * 1.6) : (9.5 * waveMult + wave * 1.1);
     return {
-      hp: earlyHp,
-      gold: earlyGold * lukGoldMult(),
-      qi: earlyQi * intMult() * relicResMult(),
-      touch: earlyTouch,
-      speed: (25 + Math.min(32, wave * 0.35)) * (wave <= 8 ? 0.88 : 1)
+      hp: hpVal,
+      gold: goldVal * lukGoldMult(),
+      qi: qiVal * intMult() * relicResMult(),
+      touch: touchVal,
+      speed: (28 + Math.min(40, wave * 0.45)) * (wave <= 6 ? 0.94 : 1)
     };
   }
 
   function bossStats(wave) {
     const s = monsterStats(wave);
-    return { hp: s.hp * 10, gold: s.gold * 22, qi: s.qi * 22, touch: s.touch * 2.5, speed: s.speed * 0.68 };
+    return { hp: s.hp * 15, gold: s.gold * 24, qi: s.qi * 24, touch: s.touch * 3.0, speed: s.speed * 0.68 };
   }
 
   function healerStats(wave) {
@@ -1632,6 +1634,22 @@
     }
 
     save.qi += qiPerSecond() * dt;
+
+    if (autoBreakthrough) {
+      const reqQiTick = qiReq(save.realm);
+      if (save.qi >= reqQiTick) {
+        save.qi -= reqQiTick;
+        const chanceTick = breakthroughChance(save.realm);
+        save.btBonus = 0;
+        if (Math.random() < chanceTick) {
+          save.realm += 1;
+          rt.realmFlash = 1.6;
+          rt.breakthroughMsg = { text: `ĐỘT PHÁ THÀNH CÔNG: ${realmName(save.realm)}!`, life: 3, good: true };
+        } else {
+          save.qi += reqQiTick * 0.35;
+        }
+      }
+    }
 
     const cdr = skillCdrMult();
     for (const sk of SKILLS) {
@@ -2248,7 +2266,10 @@
               <div id="cultBoundlessTitle" class="card-title c-sky"></div>
               <div id="cultBoundlessSub" class="card-sub"></div>
             </div>
-            <button id="actBoundless" class="act-btn primary">Nâng</button>
+            <div style="display:flex;gap:4px;flex-shrink:0">
+              <button id="actBoundless" class="act-btn primary">Nâng</button>
+              <button id="actBoundlessAll" class="act-btn gold">Hết</button>
+            </div>
           </div>
         </div>
         <div id="rebirthCard" class="card" style="margin-top:7px;border-color:#f59e0b;background:#2b1605;display:flex">
@@ -2294,6 +2315,13 @@
         if ((save.rebirthPoints || 0) <= 0) return;
         save.rebirthPoints -= 1;
         save.boundlessCultLevel = (save.boundlessCultLevel || 0) + 1;
+        persistLocalSave(); updateUiLive();
+      };
+      document.getElementById('actBoundlessAll').onclick = () => {
+        const pts = save.rebirthPoints || 0;
+        if (pts <= 0) return;
+        save.rebirthPoints = 0;
+        save.boundlessCultLevel = (save.boundlessCultLevel || 0) + pts;
         persistLocalSave(); updateUiLive();
       };
       document.getElementById('actRebirth').onclick = () => {
@@ -2569,7 +2597,7 @@
       const rQiRate = qiPerSecond();
       document.getElementById('cultCharTitle').textContent = `Nhân Vật Tu Tiên • ${rName} (Lv.${save.level})`;
       document.getElementById('cultCharSub').textContent = `Cảnh giới bậc ${save.realm + 1} • Tái Sinh: ${save.rebirthCount || 0} (${currentWorldName()} ×${fmt(worldPowerMult())}) • Công Đức: ${save.karma}`;
-      document.getElementById('cultCharBuff').textContent = `Cảnh giới khuếch đại sát thương: ×${rDmgMult >= 1000 ? fmt(rDmgMult) : rDmgMult.toFixed(2)}`;
+      document.getElementById('cultCharBuff').textContent = `Thế giới: Phàm Giới → Tiên Giới → Hoàng Giới (mỗi 100 lần tái sinh ×10) • Cảnh giới: ×${rDmgMult >= 1000 ? fmt(rDmgMult) : rDmgMult.toFixed(2)}`;
 
       const rCanvas = document.getElementById('realmHeroCanvas');
       if (rCanvas) {
@@ -2626,8 +2654,13 @@
         bEl.textContent = `Vô Phẩm Tu Luyện (Cấp ${bLv})`;
         document.getElementById('cultBoundlessSub').textContent = `Điểm Tái Sinh: ${bPts} • ×${boundlessCultMult().toFixed(2)} DMG/Khí/XP`;
         const bBtn = document.getElementById('actBoundless');
+        const bAllBtn = document.getElementById('actBoundlessAll');
         bBtn.textContent = bPts > 0 ? `Nâng (${bPts})` : '0 Điểm';
         bBtn.disabled = bPts <= 0;
+        if (bAllBtn) {
+          bAllBtn.textContent = bPts > 1 ? `Hết (${bPts})` : 'Hết';
+          bAllBtn.disabled = bPts <= 0;
+        }
       }
       const wCycle = (save.rebirthCount || 0) % 100;
       const wMult = worldPowerMult();
@@ -2964,6 +2997,12 @@
     e.target.classList.toggle('active', autoUpgradeArmy);
   };
 
+  document.getElementById('btnAutoBreakthrough').onclick = (e) => {
+    autoBreakthrough = !autoBreakthrough;
+    e.target.textContent = `Auto Đột Phá: ${autoBreakthrough ? 'Bật' : 'Tắt'}`;
+    e.target.classList.toggle('active', autoBreakthrough);
+  };
+
   document.getElementById('btnQuickStats').onclick = () => {
     statsTab = 'summary';
     switchBigMenu('stats');
@@ -3049,7 +3088,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = 'v5.0 • Quái ×1.05/đợt';
+    document.getElementById('verTag').textContent = 'v7.8 • Quái cân bằng (1.05)';
   }
 
   let bgmAudio = null;
