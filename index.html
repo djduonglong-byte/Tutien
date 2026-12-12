@@ -7171,7 +7171,7 @@
     return m;
   }
 
-  function achievementGlobalMult() * formationGlobalMult() * constellationGlobalMult() * scriptureGlobalMult() {
+  function achievementGlobalMult() {
     const ac = save.achievements || {};
     let m = 1;
     for (const a of ACHIEVEMENT_DEFS) {
