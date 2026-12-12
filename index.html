@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 90;
+  window.__CURRENT_GAME_VER__ = 91;
   try {
     localStorage.removeItem('tu_tien_override_html_v1');
     if (window.indexedDB && indexedDB.deleteDatabase) {
@@ -42,7 +42,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v9.0</title>
+<title>Tu Tiên Thủ Tháp v9.1</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -784,7 +784,7 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v9.0 • Đại Cập Nhật Toàn Diện (1MB)</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v9.1 • Sửa Lỗi Hiển Thị & Đại Cập Nhật (1MB)</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
@@ -7975,6 +7975,7 @@
   }
 
   function render(ctx) {
+    try {
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
     sky.addColorStop(0, '#070b16'); sky.addColorStop(0.55, '#111b33'); sky.addColorStop(1, '#1e293b');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
@@ -8154,6 +8155,11 @@
       ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       ctx.fillStyle = '#f87171'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(`Tháp thất thủ! Hồi phục sau ${Math.ceil(rt.castleDown)}s`, CANVAS_W / 2, CANVAS_H / 2);
+    }
+    } catch (e) {
+      ctx.fillStyle = '#080d1a'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillStyle = '#f87171'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Đang khôi phục khung hình: ' + (e && e.message ? e.message : 'Lỗi hiển thị'), CANVAS_W / 2, CANVAS_H / 2);
     }
   }
 
@@ -9894,7 +9900,7 @@
   const modal = document.getElementById('settingsModal');
   document.getElementById('btnSettings').onclick = () => {
     const vt = document.getElementById('verTag');
-    if (vt) vt.textContent = 'v9.0 • Đại Cập Nhật Toàn Diện (1MB)';
+    if (vt) vt.textContent = 'v9.1 • Sửa Lỗi Hiển Thị & Đại Cập Nhật (1MB)';
     modal.classList.add('open');
   };
   document.getElementById('btnCloseModal').onclick = () => modal.classList.remove('open');
@@ -9942,7 +9948,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = 'v9.0 • Đại Cập Nhật Toàn Diện (1MB)';
+    document.getElementById('verTag').textContent = 'v9.1 • Sửa Lỗi Hiển Thị & Đại Cập Nhật (1MB)';
   }
 
   let bgmAudio = null;
@@ -10162,9 +10168,10 @@ document.getElementById('btnReset').onclick = () => {
   const ctx = canvas.getContext('2d');
 
   loadSpriteBlob().then((url) => { if (url) applySpriteDataUrl(url); });
-  syncCastleHp();
-  checkOfflineRewards();
-  updateUi();
+  try { syncCastleHp(); } catch (e) {}
+  try { renderMainPanel(); } catch (e) {}
+  try { checkOfflineRewards(); } catch (e) {}
+  try { updateUi(); } catch (e) {}
 
   let last = performance.now(), uiAcc = 0, saveAcc = 0, isUserScrolling = false, scrollTimer = null;
   window.addEventListener('touchstart', () => { isUserScrolling = true; clearTimeout(scrollTimer); }, { passive: true });
@@ -10179,14 +10186,16 @@ document.getElementById('btnReset').onclick = () => {
   }, { passive: true });
 
   function loop(now) {
-    const rawDt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    tick(rawDt * gameSpeed, rawDt);
-    render(ctx);
-    uiAcc += rawDt;
-    if (uiAcc >= 0.5 && !isUserScrolling) { uiAcc = 0; updateUi(); }
-    saveAcc += rawDt;
-    if (saveAcc >= 5) { saveAcc = 0; persistLocalSave(); }
+    try {
+      const rawDt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      tick(rawDt * gameSpeed, rawDt);
+      render(ctx);
+      uiAcc += rawDt;
+      if (uiAcc >= 0.5 && !isUserScrolling) { uiAcc = 0; updateUi(); }
+      saveAcc += rawDt;
+      if (saveAcc >= 5) { saveAcc = 0; persistLocalSave(); }
+    } catch (err) {}
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
