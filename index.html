@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  window.__CURRENT_GAME_VER__ = 91;
+  window.__CURRENT_GAME_VER__ = 94;
   try {
     localStorage.removeItem('tu_tien_override_html_v1');
     if (window.indexedDB && indexedDB.deleteDatabase) {
@@ -42,7 +42,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Tu Tiên Thủ Tháp v9.1</title>
+<title>Tu Tiên Thủ Tháp v9.4</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -652,6 +652,328 @@
   }
   .sub-tabs::-webkit-scrollbar { display: none; }
   .sub-btn { flex-shrink: 0; }
+
+  /* v9.2 Redesigned Menu Dock & Meridian Acupuncture Interface */
+  .menu-dock {
+    background: linear-gradient(180deg, #0d162b 0%, #080e1d 100%);
+    border: 1px solid #263859;
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  }
+  .menu-search-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .menu-search {
+    flex: 1;
+    background: #060b16;
+    border: 1px solid #263859;
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: #f8fafc;
+    font-size: 12px;
+    outline: none;
+  }
+  .menu-search:focus { border-color: #38bdf8; }
+  .quick-bar-scroll {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .quick-bar-scroll::-webkit-scrollbar { display: none; }
+  .q-btn {
+    flex-shrink: 0;
+    background: #132038;
+    border: 1px solid #2b4168;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .q-btn.active { background: #0369a1; border-color: #38bdf8; color: #fff; }
+  .q-btn.gold { background: #422c06; border-color: #eab308; color: #fef08a; }
+  .q-btn.cyan { background: #082f49; border-color: #0ea5e9; color: #bae6fd; }
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  @media (max-width: 560px) {
+    .summary-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .sum-box {
+    background: #060c1a;
+    border: 1px solid #1e2d4a;
+    border-radius: 8px;
+    padding: 5px 8px;
+  }
+  .sum-k { font-size: 9px; color: #94a3b8; }
+  .sum-v { font-size: 11px; font-weight: 800; margin-top: 1px; color: #f8fafc; }
+  .menu-section-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .menu-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  @media (max-width: 620px) {
+    .menu-cat-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  }
+  .m-tile {
+    background: #070d1c;
+    border: 1px solid #1e2d48;
+    border-radius: 9px;
+    padding: 6px 4px;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-align: center;
+    position: relative;
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+  }
+  .m-tile:active { transform: scale(0.97); }
+  .m-tile.active {
+    background: linear-gradient(180deg, #172b4d 0%, #0d1930 100%);
+    border-color: #38bdf8;
+    color: #f8fafc;
+    box-shadow: 0 0 0 1px rgba(56,189,248,0.28);
+  }
+  .m-tile-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .m-tile-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 0;
+  }
+  .m-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: #14532d;
+    color: #86efac;
+    border: 1px solid #22c55e;
+    border-radius: 999px;
+    padding: 0 4px;
+    font-size: 8px;
+    font-weight: 800;
+  }
+
+  /* Meridian Diagram & Node Grid */
+  .meridian-banner {
+    background: linear-gradient(135deg, #071326 0%, #0d1d38 100%);
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .meridian-vessel-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .meridian-vessel-tabs::-webkit-scrollbar { display: none; }
+  .vessel-chip {
+    flex-shrink: 0;
+    background: #0a1428;
+    border: 1px solid #24385c;
+    color: #94a3b8;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .vessel-chip.active {
+    background: #0c2b4a;
+    border-color: #38bdf8;
+    color: #e0f2fe;
+  }
+  .meridian-chain {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  @media (max-width: 540px) {
+    .meridian-chain { grid-template-columns: 1fr; }
+  }
+  .acupoint-card {
+    background: #060c18;
+    border: 1px solid #1e2d48;
+    border-radius: 9px;
+    padding: 8px 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .acupoint-card.unlocked { border-color: #26426e; }
+  .acupoint-card.maxed { border-color: #facc15; background: #171407; }
+  .acupoint-card.locked { opacity: 0.55; border-style: dashed; }
+  .acupoint-orb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    flex-shrink: 0;
+    border: 1.5px solid currentColor;
+    background: #091326;
+  }
+  .cap-pill {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #1e293b;
+    color: #93c5fd;
+    border: 1px solid #334155;
+    margin-left: 4px;
+  }
+  .cap-pill.max {
+    background: #422006;
+    color: #fde047;
+    border-color: #eab308;
+  }
+
+
+  /* v9.4 Redesigned Achievement Interface */
+  .ach-hero-banner {
+    background: linear-gradient(135deg, #1b1035 0%, #0b1930 100%);
+    border: 1px solid #6d28d9;
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ach-prog-track {
+    height: 7px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .ach-prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a855f7, #facc15);
+    transition: width 0.2s ease;
+  }
+  .ach-cat-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .ach-cat-tabs::-webkit-scrollbar { display: none; }
+  .ach-cat-chip {
+    flex-shrink: 0;
+    background: #0d1528;
+    border: 1px solid #2b3e63;
+    color: #94a3b8;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ach-cat-chip.active {
+    background: #3b0764;
+    border-color: #c084fc;
+    color: #f3e8ff;
+  }
+  .ach-card {
+    background: #070d1c;
+    border: 1px solid #1e2d48;
+    border-radius: 9px;
+    padding: 8px 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ach-card.ready {
+    border-color: #4ade80;
+    background: linear-gradient(135deg, #072216 0%, #091726 100%);
+    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.22);
+  }
+  .ach-card.claimed {
+    border-color: #475569;
+    opacity: 0.78;
+  }
+  .ach-medal {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    flex-shrink: 0;
+    background: #0f172a;
+    border: 1.5px solid currentColor;
+  }
+  .ach-mini-bar {
+    height: 4px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .ach-mini-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #4ade80);
+  }
+  .ach-reward-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+  .ach-rtag {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: #1e293b;
+    color: #e2e8f0;
+  }
+
 </style>
 </head>
 <body>
@@ -702,18 +1024,19 @@
   <div id="skillDock" class="skill-dock"></div>
 
   <div class="menu-dock">
-    <div class="menu-top-bar">
-      <input id="menuSearch" class="menu-search" type="search" placeholder="Tìm nhanh tướng, cổ vật, chỉ số, nhiệm vụ...">
-      <div class="menu-quick-actions">
-        <button id="btnPrevWave" class="q-btn">◀ Wave Trước</button>
-        <button id="btnHoldWave" class="q-btn">Giữ Wave: Tắt</button>
-        <button id="btnQuickUpAll" class="q-btn gold">Nâng Đội Hình</button>
-        <button id="btnAutoArmy" class="q-btn">Auto Nâng: Tắt</button>
-        <button id="btnAutoBreakthrough" class="q-btn">Auto Đột Phá: Tắt</button>
-        <button id="btnQuickStats" class="q-btn cyan">Chỉ Số %</button>
-        <button id="btnQuickUpload" class="q-btn">+ File</button>
-        <button id="btnClearSearch" class="q-btn" style="display:none">Xóa lọc</button>
-      </div>
+    <div class="menu-search-row">
+      <input id="menuSearch" class="menu-search" type="search" placeholder="Tìm tướng, huyệt đạo, thần binh, linh thảo, bí cảnh...">
+      <button id="btnClearSearch" class="q-btn" style="display:none">Xóa</button>
+    </div>
+
+    <div class="quick-bar-scroll">
+      <button id="btnPrevWave" class="q-btn">◀ Wave Trước</button>
+      <button id="btnHoldWave" class="q-btn">Giữ Wave: Tắt</button>
+      <button id="btnQuickUpAll" class="q-btn gold">Nâng Đội Hình</button>
+      <button id="btnAutoArmy" class="q-btn">Auto Nâng: Tắt</button>
+      <button id="btnAutoBreakthrough" class="q-btn">Auto Đột Phá: Tắt</button>
+      <button id="btnQuickStats" class="q-btn cyan">Chỉ Số %</button>
+      <button id="btnQuickUpload" class="q-btn">+ File</button>
     </div>
 
     <div class="summary-strip">
@@ -735,46 +1058,51 @@
       </div>
     </div>
 
+    <div class="menu-section-lbl">Hành Trang & Chiến Đấu</div>
     <div class="menu-cat-grid" id="bigMenuGrid">
       <button class="m-tile active" data-nav="army">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="3" fill="#fde68a"/><path d="M6 20L12 11L18 20Z" fill="#38bdf8"/></svg>Đội Hình</span><span id="cntArmy" class="m-badge">23</span></div>
-        <div class="m-tile-sub">Tu sĩ, cung thủ, tháp pháo</div>
+        <span id="cntArmy" class="m-badge">23</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="3" fill="#fde68a"/><path d="M6 20L12 11L18 20Z" fill="#38bdf8"/></svg><span>Đội Hình</span></div>
       </button>
       <button class="m-tile" data-nav="cultivate">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><polygon points="12,3 5,11 19,11" fill="#f59e0b"/><rect x="7" y="11" width="10" height="9" fill="#854d0e"/></svg>Tu Luyện</span><span id="cntCult" class="m-badge" style="display:none">!</span></div>
-        <div class="m-tile-sub">Cảnh giới, tháp, pháp bảo</div>
+        <span id="cntCult" class="m-badge" style="display:none">!</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><polygon points="12,3 5,11 19,11" fill="#f59e0b"/><rect x="7" y="11" width="10" height="9" fill="#854d0e"/></svg><span>Tu Luyện</span></div>
       </button>
       <button class="m-tile" data-nav="alchemy">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="7" stroke="#c084fc" stroke-width="2"/><circle cx="12" cy="13" r="3" fill="#e879f9"/></svg>Kỳ Bảo</span><span id="cntAlch" class="m-badge" style="display:none">★</span></div>
-        <div class="m-tile-sub">Cổ vật & đan dược theo Lv</div>
+        <span id="cntAlch" class="m-badge" style="display:none">★</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="7" stroke="#c084fc" stroke-width="2"/><circle cx="12" cy="13" r="3" fill="#e879f9"/></svg><span>Kỳ Bảo</span></div>
       </button>
       <button class="m-tile" data-nav="stats">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><polygon points="12,3 21,12 12,21 3,12" stroke="#4ade80" stroke-width="2"/></svg>Tiềm Năng</span><span id="dotPts" class="m-badge" style="display:none">0</span></div>
-        <div class="m-tile-sub">Cộng điểm & bảng tổng %</div>
+        <span id="dotPts" class="m-badge" style="display:none">0</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><polygon points="12,3 21,12 12,21 3,12" stroke="#4ade80" stroke-width="2"/></svg><span>Tiềm Năng</span></div>
       </button>
       <button class="m-tile" data-nav="quests">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="16" rx="2" stroke="#facc15" stroke-width="2"/><line x1="8" y1="9" x2="16" y2="9" stroke="#facc15" stroke-width="1.8"/></svg>Nhiệm Vụ</span><span id="dotQuest" class="m-badge" style="display:none">!</span></div>
-        <div class="m-tile-sub">Mốc thưởng ngọc & điểm</div>
+        <span id="dotQuest" class="m-badge" style="display:none">!</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="16" rx="2" stroke="#facc15" stroke-width="2"/><line x1="8" y1="9" x2="16" y2="9" stroke="#facc15" stroke-width="1.8"/></svg><span>Nhiệm Vụ</span></div>
+      </button>
+    </div>
+
+    <div class="menu-section-lbl">Đại Đạo & Bí Truyền</div>
+    <div class="menu-cat-grid" id="bigMenuGrid2">
+      <button class="m-tile" data-nav="meridian">
+        <span id="cntMeridian" class="m-badge">48</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fde047"/></svg><span>Kinh Mạch</span></div>
       </button>
       <button class="m-tile" data-nav="forge">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><path d="M5 18L19 4M14 4H19V9" stroke="#fb7185" stroke-width="2"/><circle cx="7" cy="17" r="3" fill="#f59e0b"/></svg>Luyện Khí</span><span id="cntForge" class="m-badge">36</span></div>
-        <div class="m-tile-sub">36 Thần Binh tiến hóa vô hạn</div>
-      </button>
-      <button class="m-tile" data-nav="meridian">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fde047"/></svg>Kinh Mạch</span><span id="cntMeridian" class="m-badge">48</span></div>
-        <div class="m-tile-sub">8 Đại Mạch & 48 Huyệt Đạo</div>
+        <span id="cntForge" class="m-badge">36</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><path d="M5 18L19 4M14 4H19V9" stroke="#fb7185" stroke-width="2"/><circle cx="7" cy="17" r="3" fill="#f59e0b"/></svg><span>Luyện Khí</span></div>
       </button>
       <button class="m-tile" data-nav="garden">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><path d="M12 20V9M12 13C8 13 6 9 6 6C10 6 12 9 12 13ZM12 11C16 11 18 7 18 4C14 4 12 7 12 11Z" stroke="#4ade80" stroke-width="2"/></svg>Linh Điền</span><span id="cntGarden" class="m-badge">36</span></div>
-        <div class="m-tile-sub">Trồng 36 Linh Thảo & Luyện Đan</div>
+        <span id="cntGarden" class="m-badge">36</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><path d="M12 20V9M12 13C8 13 6 9 6 6C10 6 12 9 12 13ZM12 11C16 11 18 7 18 4C14 4 12 7 12 11Z" stroke="#4ade80" stroke-width="2"/></svg><span>Linh Điền</span></div>
       </button>
       <button class="m-tile" data-nav="realms">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,19 2,19" stroke="#e879f9" stroke-width="2"/><circle cx="12" cy="14" r="2.5" fill="#facc15"/></svg>Bí Cảnh</span><span id="cntRealms" class="m-badge">24</span></div>
-        <div class="m-tile-sub">24 Phó Bản & Thí Luyện</div>
+        <span id="cntRealms" class="m-badge">24</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,19 2,19" stroke="#e879f9" stroke-width="2"/><circle cx="12" cy="14" r="2.5" fill="#facc15"/></svg><span>Bí Cảnh</span></div>
       </button>
       <button class="m-tile" data-nav="codex">
-        <div class="m-tile-top"><span style="display:flex;align-items:center"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#2dd4bf" stroke-width="2"/><path d="M8 8H16M8 12H16M8 16H13" stroke="#2dd4bf" stroke-width="1.8"/></svg>Đạo Điển</span><span id="cntCodex" class="m-badge">120</span></div>
-        <div class="m-tile-sub">120 Thành Tựu & Bách Khoa</div>
+        <span id="cntCodex" class="m-badge">120</span>
+        <div class="m-tile-top"><svg class="m-tile-icon" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#2dd4bf" stroke-width="2"/><path d="M8 8H16M8 12H16M8 16H13" stroke="#2dd4bf" stroke-width="1.8"/></svg><span>Đạo Điển</span></div>
       </button>
     </div>
   </div>
@@ -784,7 +1112,7 @@
 
 <div id="settingsModal" class="modal-bg">
   <div class="modal" style="max-height:88vh;overflow-y:auto">
-    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v9.1 • Sửa Lỗi Hiển Thị & Đại Cập Nhật (1MB)</span></h3>
+    <h3>☰ Cài đặt & Kho File <span id="verTag" style="font-size:11px;color:#4ade80;font-weight:700">v9.4 • Hệ Thống Thành Tựu Đại Đạo Mới, Thăng Bậc & Huy Hiệu Thành Tựu</span></h3>
     <p>Đẩy bất kỳ loại file nào lên app: <strong>.html</strong> (cập nhật game), <strong>ảnh</strong> (Sprite), <strong>nhạc .mp3/.wav</strong> (nhạc nền), <strong>.json</strong> (Save), <strong>.css/.js</strong> (mod) hoặc file bất kỳ.</p>
     <button id="btnAnyUpload" class="act-btn gold">Đẩy File lên App (Mọi định dạng)</button>
     <div id="uploadedFilesBox" style="display:none;background:#060a13;border:1px solid #1e293b;border-radius:8px;padding:6px;font-size:11px;max-height:110px;overflow-y:auto"></div>
@@ -4143,7 +4471,27 @@
     "jade": 65,
     "dmgPct": 66,
     "desc": "Nâng Tháp lên cấp 240 để nhận +65 Tiên Ngọc và +66% Sát Thương vĩnh viễn."
-  }
+  },
+  {"id": "ach_realm_1", "cat": "Đột Phá", "name": "Bước Chân Nhập Đạo (Luyện Khí)", "target": 1, "kind": "realm", "jade": 8, "pts": 2, "dmgPct": 12, "goldPct": 10, "qiPct": 15, "desc": "Đột phá đạt Cảnh Giới bậc 1 để nhận +8 Tiên Ngọc, +2 Tiềm Năng & +12% DMG."},
+  {"id": "ach_realm_2", "cat": "Đột Phá", "name": "Trúc Cơ Thành Đạo", "target": 9, "kind": "realm", "jade": 18, "pts": 3, "dmgPct": 22, "goldPct": 18, "qiPct": 25, "desc": "Đột phá đạt Trúc Cơ (bậc 9) để nhận +18 Tiên Ngọc, +3 Tiềm Năng & +22% DMG."},
+  {"id": "ach_realm_3", "cat": "Đột Phá", "name": "Ngưng Kết Kim Đan", "target": 18, "kind": "realm", "jade": 32, "pts": 4, "dmgPct": 35, "goldPct": 28, "qiPct": 38, "desc": "Đột phá đạt Kim Đan (bậc 18) để nhận +32 Tiên Ngọc, +4 Tiềm Năng & +35% DMG."},
+  {"id": "ach_realm_4", "cat": "Đột Phá", "name": "Nguyên Anh Xuất Khiếu", "target": 27, "kind": "realm", "jade": 50, "pts": 6, "dmgPct": 50, "goldPct": 40, "qiPct": 55, "desc": "Đột phá đạt Nguyên Anh (bậc 27) để nhận +50 Tiên Ngọc, +6 Tiềm Năng & +50% DMG."},
+  {"id": "ach_realm_5", "cat": "Đột Phá", "name": "Hóa Thần Vấn Đỉnh", "target": 36, "kind": "realm", "jade": 80, "pts": 8, "dmgPct": 70, "goldPct": 55, "qiPct": 75, "desc": "Đột phá đạt Hóa Thần (bậc 36) để nhận +80 Tiên Ngọc, +8 Tiềm Năng & +70% DMG."},
+  {"id": "ach_realm_6", "cat": "Đột Phá", "name": "Độ Kiếp Phi Thăng", "target": 54, "kind": "realm", "jade": 140, "pts": 12, "dmgPct": 100, "goldPct": 80, "qiPct": 110, "desc": "Đột phá đạt Độ Kiếp (bậc 54) để nhận +140 Tiên Ngọc, +12 Tiềm Năng & +100% DMG."},
+  {"id": "ach_rb_1", "cat": "Luân Hồi", "name": "Sơ Nhập Luân Hồi (1 Tái Sinh)", "target": 1, "kind": "rebirth", "jade": 20, "pts": 3, "dmgPct": 25, "goldPct": 20, "qiPct": 20, "desc": "Hoàn thành lần Tái Sinh đầu tiên để nhận +20 Tiên Ngọc, +3 Tiềm Năng & +25% DMG."},
+  {"id": "ach_rb_2", "cat": "Luân Hồi", "name": "Cửu Chuyển Luân Hồi (9 Tái Sinh)", "target": 9, "kind": "rebirth", "jade": 45, "pts": 5, "dmgPct": 45, "goldPct": 35, "qiPct": 35, "desc": "Đạt 9 lần Tái Sinh để nhận +45 Tiên Ngọc, +5 Tiềm Năng & +45% DMG."},
+  {"id": "ach_rb_3", "cat": "Luân Hồi", "name": "Bách Thế Đạo Tâm (50 Tái Sinh)", "target": 50, "kind": "rebirth", "jade": 120, "pts": 10, "dmgPct": 85, "goldPct": 70, "qiPct": 70, "desc": "Đạt 50 lần Tái Sinh để nhận +120 Tiên Ngọc, +10 Tiềm Năng & +85% DMG."},
+  {"id": "ach_rb_4", "cat": "Luân Hồi", "name": "Phi Thăng Tiên Giới (100 Tái Sinh)", "target": 100, "kind": "rebirth", "jade": 250, "pts": 15, "dmgPct": 140, "goldPct": 120, "qiPct": 120, "desc": "Đạt 100 lần Tái Sinh tiến vào Tiên Giới để nhận +250 Tiên Ngọc & +140% DMG."},
+  {"id": "ach_rb_5", "cat": "Luân Hồi", "name": "Ngự Trị Hoàng Giới (200 Tái Sinh)", "target": 200, "kind": "rebirth", "jade": 500, "pts": 25, "dmgPct": 220, "goldPct": 180, "qiPct": 180, "desc": "Đạt 200 lần Tái Sinh tiến vào Hoàng Giới để nhận +500 Tiên Ngọc & +220% DMG."},
+  {"id": "ach_mer_1", "cat": "Kỳ Mạch", "name": "Khai Thông Nhâm Mạch (6 Huyệt)", "target": 6, "kind": "meridian", "jade": 15, "pts": 2, "dmgPct": 18, "goldPct": 12, "qiPct": 25, "desc": "Khai thông đủ 6 huyệt đạo đầu tiên để nhận +15 Tiên Ngọc & +18% DMG."},
+  {"id": "ach_mer_2", "cat": "Kỳ Mạch", "name": "Thông Hiểu Tứ Mạch (24 Huyệt)", "target": 24, "kind": "meridian", "jade": 40, "pts": 5, "dmgPct": 45, "goldPct": 30, "qiPct": 55, "desc": "Khai thông 24 huyệt đạo để nhận +40 Tiên Ngọc & +45% DMG."},
+  {"id": "ach_mer_3", "cat": "Kỳ Mạch", "name": "Kỳ Kinh Bát Mạch Đại Thành (48 Huyệt)", "target": 48, "kind": "meridian", "jade": 100, "pts": 10, "dmgPct": 95, "goldPct": 65, "qiPct": 110, "desc": "Khai thông toàn bộ 48 huyệt đạo để nhận +100 Tiên Ngọc & +95% DMG."},
+  {"id": "ach_pet_1", "cat": "Thần Thú", "name": "Ngự Thú Sơ Nhập (3 Thần Thú)", "target": 3, "kind": "pet", "jade": 15, "pts": 2, "dmgPct": 20, "goldPct": 15, "qiPct": 15, "desc": "Triệu hồi 3 Thần Thú để nhận +15 Tiên Ngọc & +20% DMG."},
+  {"id": "ach_pet_2", "cat": "Thần Thú", "name": "Vạn Thú Triều Tông (15 Thần Thú)", "target": 15, "kind": "pet", "jade": 50, "pts": 6, "dmgPct": 55, "goldPct": 45, "qiPct": 45, "desc": "Triệu hồi 15 Thần Thú để nhận +50 Tiên Ngọc & +55% DMG."},
+  {"id": "ach_pet_3", "cat": "Thần Thú", "name": "Thái Cổ Thú Chủ (30 Thần Thú)", "target": 30, "kind": "pet", "jade": 150, "pts": 15, "dmgPct": 120, "goldPct": 95, "qiPct": 95, "desc": "Thu phục toàn bộ 30 Thần Thú để nhận +150 Tiên Ngọc & +120% DMG."},
+  {"id": "ach_forge_1", "cat": "Luyện Khí", "name": "Sơ Nhập Luyện Khí (20 Cấp Rèn)", "target": 20, "kind": "forge", "jade": 16, "pts": 2, "dmgPct": 22, "goldPct": 16, "qiPct": 16, "desc": "Tổng cấp Luyện Khí đạt 20 để nhận +16 Tiên Ngọc & +22% DMG."},
+  {"id": "ach_forge_2", "cat": "Luyện Khí", "name": "Thần Binh Đại Sư (150 Cấp Rèn)", "target": 150, "kind": "forge", "jade": 60, "pts": 7, "dmgPct": 65, "goldPct": 50, "qiPct": 50, "desc": "Tổng cấp Luyện Khí đạt 150 để nhận +60 Tiên Ngọc & +65% DMG."},
+  {"id": "ach_herb_1", "cat": "Linh Điền", "name": "Dược Đồng Luyện Thảo (20 Cấp Thảo)", "target": 20, "kind": "herb", "jade": 16, "pts": 2, "dmgPct": 20, "goldPct": 20, "qiPct": 25, "desc": "Tổng cấp Linh Điền đạt 20 để nhận +16 Tiên Ngọc & +20% DMG."}
 ];
 
   const LORE_ENTRIES = [
@@ -6788,6 +7136,9 @@
   let alchemyTab = 'relics';
   let statsTab = 'points';
   let codexTab = 'achievements';
+  let achCat = 'all';
+  let meridianVessel = 'all';
+  let qiTierTab = 0;
   let searchQuery = '';
   let buyMult = 1;
   let gameSpeed = 1;
@@ -6936,6 +7287,7 @@
       boundlessCultLevel: 0,
       pets: { linh_ho_lua: 1, thanh_loan_kiem: 0, huyen_vu_tran: 0, ky_lan_linh_thach: 0, phung_hoang_niets: 0, vo_cuc_long: 0 },
       items: { tru_tien_kiem: 0, can_khon_dinh: 0, van_bao_luan: 0, huyen_thien_giap: 0, tu_linh_tran: 0, luan_hoi_chau: 0 },
+      qiGenLevel: 0,
       petSpins: 0,
       freeSpins: 3,
       lastSavedAt: Date.now()
@@ -7041,6 +7393,7 @@
             luan_hoi_chau: Math.max(0, Number(it.luan_hoi_chau) || 0)
           };
         })(),
+        qiGenLevel: Math.max(0, Math.min(20000, Number(r.qiGenLevel) || 0)),
         petSpins: Math.max(0, Number(r.petSpins) || 0),
         freeSpins: Math.max(0, Number(r.freeSpins ?? 3) || 0),
         lastSavedAt: Number(r.lastSavedAt) || Date.now()
@@ -7066,13 +7419,104 @@
   };
 
   function fmt(n) {
-    if (!isFinite(n)) return '∞';
+    if (!isFinite(n) || isNaN(n)) return 'MAX';
     if (n < 1000) return Math.floor(n).toString();
+    if (n >= 1e66) {
+      const exp = Math.floor(Math.log10(n));
+      const mant = n / Math.pow(10, exp);
+      return mant.toFixed(2) + 'e' + exp;
+    }
     const units = ['K', 'M', 'B', 'T', 'aa', 'ab', 'ac', 'ad', 'ae', 'af', 'ag', 'ah', 'ai', 'aj', 'ak', 'al', 'am', 'an', 'ao', 'ap', 'aq', 'ar', 'as', 'at'];
     let u = -1, v = n;
     while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
     return v.toFixed(2) + units[u];
   }
+
+  const SYSTEM_CAPS = {
+    hero: 500,
+    castle: 500,
+    weapon: 300,
+    crit: 50,
+    mine: 300,
+    boundless: 200,
+    realm: 90,
+    meridianNode: 50,
+    forge: 200,
+    herb: 150,
+    relic: 100,
+    item: 200,
+    pet: 200,
+    formation: 100,
+    constellation: 100,
+    scripture: 100,
+    boneRoot: 150,
+    artsMastery: 150,
+    title: 30,
+    qiGenBasic: 10000,
+    qiGenTranscend: 20000
+  };
+
+  // Realm-scaled dynamic caps: at low realms (Phàm Nhân / Luyện Khí / Trúc Cơ...), caps start at 10 upgrades
+  // and expand automatically as `save.realm` & `save.rebirthCount` advance!
+  function getRealmCap(kind) {
+    const r = Math.max(0, save.realm || 0);
+    const rb = Math.max(0, save.rebirthCount || 0);
+    const hardCap = SYSTEM_CAPS[kind] || 100;
+    if (kind === 'crit') return Math.min(hardCap, 10 + r * 4);
+    if (kind === 'title') return Math.min(hardCap, 5 + Math.floor(r * 1.5));
+    if (kind === 'meridianNode') return Math.min(hardCap, 10 + r * 4 + Math.floor(rb / 5) * 5);
+    if (kind === 'qiGenBasic') {
+      // Unlocks 10,000 basic cap once player reaches Nguyên Anh (realm >= 27) or Rebirths, scaling from 10 at Phàm Nhân
+      const scaled = 10 + r * 370 + rb * 500;
+      return Math.min(SYSTEM_CAPS.qiGenBasic, scaled);
+    }
+    if (kind === 'qiGenTranscend') {
+      // Unlocks 10,000 -> 20,000 (10^100+ tier) only after reaching basic cap 10,000 and Hóa Thần+ (realm >= 36)
+      if ((save.qiGenLevel || 0) < SYSTEM_CAPS.qiGenBasic && r < 36) return getRealmCap('qiGenBasic');
+      return Math.min(SYSTEM_CAPS.qiGenTranscend, SYSTEM_CAPS.qiGenBasic + Math.max(0, (r - 35) * 200 + rb * 250));
+    }
+    // Standard progression systems: start at 10 upgrades in low realm, +15 per realm, +20 per rebirth
+    const dynamicCap = 10 + r * 15 + rb * 20;
+    return Math.min(hardCap, dynamicCap);
+  }
+
+  function getMeridianNodeCap(nodeIdx) {
+    const r = Math.max(0, save.realm || 0);
+    const vesselIdx = Math.floor(nodeIdx / 6); // 0..7 for the 8 vessels
+    const reqRealm = vesselIdx * 3; // Vessel 0 at realm 0, Vessel 1 at realm 3, ..., Vessel 7 at realm 21
+    if (r < reqRealm) return 0;
+    return getRealmCap('meridianNode');
+  }
+
+  function qiGenUpgradeCost(lv) {
+    if (lv < SYSTEM_CAPS.qiGenBasic) {
+      // Scales from 15,000 gold at Lv.0 up to ~1e98 gold at Lv.9,999
+      return 15000 * Math.pow(1.02175, lv);
+    }
+    // Lv.10,000 -> Lv.20,000: starts at 10^100 (1e100) gold per upgrade!
+    const over = lv - SYSTEM_CAPS.qiGenBasic;
+    return 1e100 * Math.pow(1.045, over);
+  }
+
+  function qiGenRateBonus() {
+    const lv = Math.min(SYSTEM_CAPS.qiGenTranscend, Math.max(0, save.qiGenLevel || 0));
+    if (lv <= 0) return 0;
+    const basicLv = Math.min(lv, SYSTEM_CAPS.qiGenBasic);
+    const transcendLv = Math.max(0, lv - SYSTEM_CAPS.qiGenBasic);
+    const basicYield = basicLv * 4.5 * Math.pow(1.0018, basicLv);
+    const transcendYield = transcendLv > 0 ? (1e12 * Math.pow(1.035, transcendLv)) : 0;
+    return basicYield + transcendYield;
+  }
+
+  function isMeridianNodeUnlocked(idx) {
+    const r = Math.max(0, save.realm || 0);
+    const vesselIdx = Math.floor(idx / 6);
+    if (r < vesselIdx * 3) return false;
+    if (idx <= 0) return true;
+    const prev = MERIDIAN_DEFS[idx - 1];
+    return ((save.meridians && save.meridians[prev.id]) || 0) >= 1;
+  }
+
 
   function realmName(realm) {
     const stage = realm % 9;
@@ -7144,12 +7588,27 @@
 
   function meridianGlobalMult() {
     const md = save.meridians || {};
-    let m = 1;
+    let totalPct = 0;
+    let openedNodes = 0;
+    let maxedVessels = 0;
+    const vesselGroups = ['nham', 'doc', 'xung', 'doi', 'am_duy', 'duong_duy', 'am_kieu', 'duong_kieu'];
     for (const node of MERIDIAN_DEFS) {
-      const lv = md[node.id] || 0;
-      if (lv > 0) m *= 1 + lv * (node.bonusPct / 100);
+      const rawLv = Number(md[node.id]) || 0;
+      const lv = Math.max(0, Math.min(SYSTEM_CAPS.meridianNode, rawLv));
+      if (rawLv > SYSTEM_CAPS.meridianNode && save.meridians) save.meridians[node.id] = lv;
+      if (lv > 0) {
+        openedNodes++;
+        totalPct += lv * node.bonusPct;
+      }
     }
-    return m;
+    for (const vg of vesselGroups) {
+      const nodes = MERIDIAN_DEFS.filter((n) => n.groupKey === vg);
+      if (nodes.length > 0 && nodes.every((n) => (md[n.id] || 0) >= SYSTEM_CAPS.meridianNode)) {
+        maxedVessels++;
+      }
+    }
+    const vesselResonance = 1 + maxedVessels * 0.35 + (openedNodes >= 48 ? 1.5 : 0);
+    return Math.min(500, (1 + totalPct / 100) * vesselResonance);
   }
 
   function herbGlobalMult() {
@@ -7171,13 +7630,57 @@
     return m;
   }
 
-  function achievementGlobalMult() {
-    const ac = save.achievements || {};
-    let m = 1;
-    for (const a of ACHIEVEMENT_DEFS) {
-      if (ac[a.id]) m *= 1 + a.dmgPct / 100;
+  function getAchievementProgress(a) {
+    if (a.kind === 'wave') return save.bestWave || 1;
+    if (a.kind === 'kills') return save.totalKills || 0;
+    if (a.kind === 'level') return save.level || 1;
+    if (a.kind === 'castle') return save.castleLevel || 1;
+    if (a.kind === 'realm') return save.realm || 0;
+    if (a.kind === 'rebirth') return save.rebirthCount || 0;
+    if (a.kind === 'meridian') {
+      return Object.values(save.meridians || {}).filter((v) => v > 0).length;
     }
-    return m;
+    if (a.kind === 'forge') {
+      return Object.values(save.forge || {}).reduce((s, v) => s + (v || 0), 0);
+    }
+    if (a.kind === 'herb') {
+      return Object.values(save.herbs || {}).reduce((s, v) => s + (v || 0), 0);
+    }
+    if (a.kind === 'pet') {
+      return Object.values(save.pets || {}).filter((v) => v > 0).length;
+    }
+    return 0;
+  }
+
+  function achievementStatsSummary() {
+    const ac = save.achievements || {};
+    let claimedCount = 0;
+    let totalDmgPct = 0;
+    let totalGoldPct = 0;
+    let totalQiPct = 0;
+    for (const a of ACHIEVEMENT_DEFS) {
+      if (ac[a.id]) {
+        claimedCount++;
+        totalDmgPct += (a.dmgPct || 0);
+        totalGoldPct += (a.goldPct || Math.round((a.dmgPct || 0) * 0.6));
+        totalQiPct += (a.qiPct || Math.round((a.dmgPct || 0) * 0.6));
+      }
+    }
+    // Tier milestone bonus every 10 achievements claimed (+25% per milestone)
+    const milestoneTier = Math.floor(claimedCount / 10);
+    const milestoneMult = 1 + milestoneTier * 0.25;
+    return {
+      claimedCount,
+      totalCount: ACHIEVEMENT_DEFS.length,
+      milestoneTier,
+      dmgMult: (1 + totalDmgPct / 100) * milestoneMult,
+      goldMult: (1 + totalGoldPct / 100) * milestoneMult,
+      qiMult: (1 + totalQiPct / 100) * milestoneMult
+    };
+  }
+
+  function achievementGlobalMult() {
+    return achievementStatsSummary().dmgMult;
   }
 
   function formationGlobalMult() {
@@ -7257,7 +7760,7 @@
       + (save.relics.orb || 0) * 0.03
       + (save.relics.dao_heart || 0) * 0.06;
   }
-  function relicCost(def, lv) { return Math.round(def.baseCost * Math.pow(2.25, lv)); }
+  function relicCost(def, lv) { return Math.round(def.baseCost * 3 * Math.pow(2.55, lv)); }
 
   function strMult() { const raw = 1 + (save.stats.str * 0.07 + ((save.advStats && save.advStats.dao) || 0) * 0.18) * potentialDiminishMult(); return raw * artsMasteryMult() * titleMult() * Math.pow(1.25, Math.max(0, (save.statBoardTier || 1) - 1)); }
   function intMult() { const raw = 1 + (save.stats.int * 0.10 + ((save.advStats && save.advStats.soul) || 0) * 0.22) * potentialDiminishMult(); return raw * boneRootMult() * titleMult(); }
@@ -7291,7 +7794,7 @@
     const soul = (save.relics.sword_soul || 0) * 1.5;
     return Math.min(85, save.critLevel * 1.8 + save.stats.luk * 0.4 + fury + wg + soul);
   }
-  function critCost(level) { return 25000 * Math.pow(3.4, level); }
+  function critCost(level) { return 150000 * Math.pow(3.9, level); }
   function xpForLevel(level) { return Math.floor(45 * Math.pow(1.16, level - 1) + 12 * level); }
   function playerLevelDamageMult(level) { return 1 + (level - 1) * 0.045; }
   function xpFromKill(wave, isBoss) {
@@ -7299,20 +7802,21 @@
     return Math.max(1, Math.round((1.5 + wave * 0.45) * (isBoss ? 16 : 1) * intMult() * relicXpMult() * itemQiXpMult() * boundlessCultMult() * imm));
   }
   function castleMaxHp(level) { return 120 * Math.pow(1.34, level - 1) * towerEvoInfo(level).evoMult * vitMult() * forgeGlobalMult('hp'); }
-  function castleUpgradeCost(level) { return 750 * Math.pow(1.92, level - 1); }
-  function weaponCost(level) { return 2000 * Math.pow(3.35, level); }
-  function qiReq(realm) { return 800 * Math.pow(3.4, realm) + 250 * realm * (realm + 1); }
+  function castleUpgradeCost(level) { return 4500 * Math.pow(2.15, level - 1); }
+  function weaponCost(level) { return 12000 * Math.pow(3.75, level); }
+  function qiReq(realm) { return 2400 * Math.pow(3.65, realm) + 600 * realm * (realm + 1); }
   function breakthroughChance(realm) {
     const divBonus = rt.buffs.divine_break > 0 ? 0.15 : 0;
     return Math.min(0.92, Math.max(0.12, 0.88 - realm * 0.045) + (save.btBonus || 0) + divBonus);
   }
   function qiPerSecond() {
     const pillQi = (rt.buffs.qiPill > 0 ? 2.0 : 1) * (rt.buffs.immortal_qi > 0 ? 3.5 : 1);
-    return 1.2 * Math.pow(1.95, save.realm) * (1 + save.wave * 0.05) * intMult() * relicResMult() * itemQiXpMult() * forgeGlobalMult('qi') * meridianGlobalMult() * herbGlobalMult() * boundlessCultMult() * pillQi;
+    const baseQi = 1.2 * Math.pow(1.95, Math.min(SYSTEM_CAPS.realm, save.realm)) * (1 + save.wave * 0.05) + qiGenRateBonus();
+    return baseQi * intMult() * relicResMult() * itemQiXpMult() * forgeGlobalMult('qi') * meridianGlobalMult() * herbGlobalMult() * boundlessCultMult() * pillQi;
   }
 
   function mineUpgradeCost(lv) {
-    return 600 * Math.pow(1.62, Math.max(0, (lv || 1) - 1));
+    return 4000 * Math.pow(1.88, Math.max(0, (lv || 1) - 1));
   }
 
   function mineGoldPerSec() {
@@ -7322,10 +7826,11 @@
   }
 
   function heroCostSingle(def, level) {
-    if (level === 0) return def.baseCost;
-    const growth = level <= 10 ? 1.24 : 1.38;
-    const starPenalty = Math.pow(1.22, Math.floor(level / 25));
-    return def.baseCost * Math.pow(growth, level) * starPenalty;
+    const base = def.baseCost * 4;
+    if (level === 0) return base;
+    const growth = level <= 10 ? 1.32 : 1.48;
+    const starPenalty = Math.pow(1.30, Math.floor(level / 25));
+    return base * Math.pow(growth, level) * starPenalty;
   }
   function heroCostBulk(def, level, count) {
     let total = 0, lv = level;
@@ -7333,8 +7838,9 @@
     return total;
   }
   function maxAffordableHero(def, level, gold) {
+    const cap = getRealmCap('hero');
     let count = 0, total = 0, lv = level;
-    while (count < 100) {
+    while (count < 100 && lv < cap) {
       const c = heroCostSingle(def, lv);
       if (total + c > gold) break;
       total += c; lv++; count++;
@@ -7608,7 +8114,7 @@
       if (rt.buffs[k] > 0) rt.buffs[k] = Math.max(0, rt.buffs[k] - rawDt);
     }
 
-    if (autoUpgradeTower) {
+    if (autoUpgradeTower && save.castleLevel < getRealmCap('castle')) {
       const cCost = castleUpgradeCost(save.castleLevel);
       if (save.gold >= cCost) {
         save.gold -= cCost;
@@ -7618,8 +8124,10 @@
     }
 
     if (autoUpgradeArmy) {
+      const hCap = getRealmCap('hero');
       for (const u of HEROES) {
         const lv = save.heroes[u.id] || 0;
+        if (lv >= hCap) continue;
         const cost = heroCostSingle(u, lv);
         if (save.gold >= cost) {
           save.gold -= cost;
@@ -8258,7 +8766,7 @@
   let lastRebirthVisible = false;
 
   function renderMainPanel() {
-    renderedPanelKey = `${activeNav}:${armyFilter}:${buyMult}:${alchemyTab}:${statsTab}:${codexTab}:${searchQuery}`;
+    renderedPanelKey = `${activeNav}:${armyFilter}:${buyMult}:${alchemyTab}:${statsTab}:${codexTab}:${meridianVessel}:${achCat}:${searchQuery}`;
 
     if (activeNav === 'army') {
       const filters = [['all', 'Tất cả'], ['hero', 'Tu Sĩ'], ['archer', 'Cung Thủ'], ['turret', 'Tháp Pháo']];
@@ -8314,13 +8822,16 @@
           </div>`;
         btn.onclick = () => {
           const lv = save.heroes[u.id] || 0;
+          const hCap = getRealmCap('hero');
+          const room = Math.max(0, hCap - lv);
+          if (room <= 0) return;
           let qty = 1, cost = 0;
           if (buyMult === 'max') {
             const res = maxAffordableHero(u, lv, save.gold);
-            qty = Math.max(1, res.count);
+            qty = Math.min(room, Math.max(1, res.count));
             cost = res.count > 0 ? res.total : heroCostSingle(u, lv);
           } else {
-            qty = buyMult;
+            qty = Math.min(room, buyMult);
             cost = heroCostBulk(u, lv, qty);
           }
           if (save.gold < cost) return;
@@ -8393,6 +8904,16 @@
             </div>
             <button id="actMine" class="act-btn green"></button>
           </div>
+          <div class="card" style="border-color:#38bdf8;background:#061a2e">
+            <div class="card-info">
+              <div id="cultQiGenTitle" class="card-title c-sky"></div>
+              <div id="cultQiGenSub" class="card-sub"></div>
+            </div>
+            <div style="display:flex;gap:4px;flex-shrink:0">
+              <button id="actQiGen" class="act-btn primary"></button>
+              <button id="actQiGen10" class="act-btn gold">+10</button>
+            </div>
+          </div>
         </div>
         <div id="rebirthCard" class="card" style="margin-top:7px;border-color:#f59e0b;background:#2b1605;display:flex">
           <div class="card-info">
@@ -8419,40 +8940,73 @@
         persistLocalSave(); updateUiLive();
       };
       document.getElementById('actCastle').onclick = () => {
+        if (save.castleLevel >= getRealmCap('castle')) return;
         const cCost = castleUpgradeCost(save.castleLevel);
         if (save.gold < cCost) return;
         save.gold -= cCost; save.castleLevel += 1; syncCastleHp(); persistLocalSave(); updateUiLive();
       };
       document.getElementById('actWeapon').onclick = () => {
+        if (save.weaponLevel >= getRealmCap('weapon')) return;
         const wCost = weaponCost(save.weaponLevel);
         if (save.gold < wCost) return;
         save.gold -= wCost; save.weaponLevel += 1; persistLocalSave(); updateUiLive();
       };
       document.getElementById('actCrit').onclick = () => {
+        if (save.critLevel >= getRealmCap('crit')) return;
         const crCost = critCost(save.critLevel);
         if (save.gold < crCost) return;
         save.gold -= crCost; save.critLevel += 1; persistLocalSave(); updateUiLive();
       };
       document.getElementById('actBoundless').onclick = () => {
-        if ((save.rebirthPoints || 0) <= 0) return;
+        if ((save.rebirthPoints || 0) <= 0 || (save.boundlessCultLevel || 0) >= getRealmCap('boundless')) return;
         save.rebirthPoints -= 1;
         save.boundlessCultLevel = (save.boundlessCultLevel || 0) + 1;
         persistLocalSave(); updateUiLive();
       };
       document.getElementById('actBoundlessAll').onclick = () => {
-        const pts = save.rebirthPoints || 0;
+        const room = Math.max(0, getRealmCap('boundless') - (save.boundlessCultLevel || 0));
+        const pts = Math.min(room, save.rebirthPoints || 0);
         if (pts <= 0) return;
-        save.rebirthPoints = 0;
+        save.rebirthPoints -= pts;
         save.boundlessCultLevel = (save.boundlessCultLevel || 0) + pts;
         persistLocalSave(); updateUiLive();
       };
       document.getElementById('actMine').onclick = () => {
         const mLv = Math.max(1, save.mineLevel || 1);
+        if (mLv >= getRealmCap('mine')) return;
         const mCost = mineUpgradeCost(mLv);
         if (save.gold < mCost) return;
         save.gold -= mCost;
         save.mineLevel = mLv + 1;
         persistLocalSave(); updateUiLive();
+      };
+      document.getElementById('actQiGen').onclick = () => {
+        const qLv = save.qiGenLevel || 0;
+        const qCap = getRealmCap('qiGenTranscend');
+        if (qLv >= qCap) return;
+        const qCost = qiGenUpgradeCost(qLv);
+        if (save.gold < qCost) return;
+        save.gold -= qCost;
+        save.qiGenLevel = qLv + 1;
+        playSfx(640, 0.08);
+        persistLocalSave(); updateUiLive();
+      };
+      document.getElementById('actQiGen10').onclick = () => {
+        let qLv = save.qiGenLevel || 0;
+        const qCap = getRealmCap('qiGenTranscend');
+        let bought = 0;
+        for (let i = 0; i < 10 && qLv < qCap; i++) {
+          const qCost = qiGenUpgradeCost(qLv);
+          if (save.gold < qCost) break;
+          save.gold -= qCost;
+          qLv++;
+          bought++;
+        }
+        if (bought > 0) {
+          save.qiGenLevel = qLv;
+          playSfx(690, 0.1);
+          persistLocalSave(); updateUiLive();
+        }
       };
       document.getElementById('actRebirth').onclick = () => {
         if (save.realm < REBIRTH_REALM_REQ) return;
@@ -8532,7 +9086,8 @@
                 <button class="act-btn primary"></button>`;
               card.querySelector('button').onclick = () => {
                 const lv = (save.items && save.items[it.id]) || 0;
-                const cost = it.baseCost * Math.pow(1.45, lv);
+                if (lv >= getRealmCap('item')) return;
+                const cost = it.baseCost * 5 * Math.pow(1.65, lv);
                 if (save.gold < cost) return;
                 save.gold -= cost;
                 save.items[it.id] = lv + 1;
@@ -8650,7 +9205,8 @@
                 <button class="act-btn primary"></button>`;
               card.querySelector('button').onclick = () => {
                 const lv = (save.pets && save.pets[p.id]) || 0;
-                const cost = p.baseCost * Math.pow(1.48, lv);
+                if (lv >= getRealmCap('pet')) return;
+                const cost = p.baseCost * 5 * Math.pow(1.68, lv);
                 if (save.gold < cost) return;
                 save.gold -= cost;
                 save.pets[p.id] = lv + 1;
@@ -8675,6 +9231,7 @@
             card.querySelector('button').onclick = () => {
               if (save.level < r.unlockLv) return;
               const lv = save.relics[r.key] || 0;
+              if (lv >= getRealmCap('relic')) return;
               const cost = relicCost(r, lv);
               if (save.jade < cost) return;
               save.jade -= cost;
@@ -8804,80 +9361,90 @@
         }
       } else if (statsTab === 'bone') {
         const bLv = save.boneRoot || 0;
-        const bCost = Math.round(1200 * Math.pow(1.42, bLv));
-        const bJadeCost = 10 + Math.floor(bLv / 3) * 5;
+        const bCap = getRealmCap('boneRoot');
+        const bAtCap = bLv >= bCap;
+        const bCost = 8000 * Math.pow(1.68, bLv);
+        const bJadeCost = 30 + Math.floor(bLv / 2) * 15;
         body.innerHTML = `
           <div class="grid-2">
             <div class="card">
               <div class="card-info">
-                <div class="card-title c-sky">Căn Cốt Tu Luyện (Cấp ${bLv})</div>
-                <div class="card-sub">Hệ số ×${boneRootMult().toFixed(2)} • Giảm suy giảm chỉ số tiềm năng & tăng tụ Khí/HP</div>
+                <div class="card-title c-sky">Căn Cốt Tu Luyện (Cấp ${bLv}/${bCap})</div>
+                <div class="card-sub">${bAtCap ? 'Đạt giới hạn cảnh giới — Hãy đột phá để nâng tiếp!' : `Hệ số ×${boneRootMult().toFixed(2)} • Giảm suy giảm tiềm năng & tăng tụ Khí/HP`}</div>
               </div>
-              <button id="btnUpBoneGold" class="act-btn primary">${fmt(bCost)} Đá</button>
+              <button id="btnUpBoneGold" class="act-btn primary" ${bAtCap || save.gold < bCost ? 'disabled' : ''}>${bAtCap ? 'Trần Cảnh Giới' : fmt(bCost) + ' Đá'}</button>
             </div>
             <div class="card">
               <div class="card-info">
                 <div class="card-title c-teal">Đúc Căn Cốt Tiên Ngọc</div>
-                <div class="card-sub">Tăng nhanh 2 cấp Căn Cốt • Tốn ${bJadeCost} Tiên Ngọc</div>
+                <div class="card-sub">Tăng nhanh 2 cấp Căn Cốt (tối đa ${bCap}) • Tốn ${bJadeCost} Tiên Ngọc</div>
               </div>
-              <button id="btnUpBoneJade" class="act-btn gold">${bJadeCost} Ngọc</button>
+              <button id="btnUpBoneJade" class="act-btn gold" ${bAtCap || save.jade < bJadeCost ? 'disabled' : ''}>${bAtCap ? 'Trần Cảnh Giới' : bJadeCost + ' Ngọc'}</button>
             </div>
           </div>`;
         document.getElementById('btnUpBoneGold').onclick = () => {
-          if (save.gold < bCost) return;
+          if ((save.boneRoot || 0) >= getRealmCap('boneRoot') || save.gold < bCost) return;
           save.gold -= bCost;
           save.boneRoot = (save.boneRoot || 0) + 1;
           syncCastleHp(); persistLocalSave(); renderMainPanel(); updateUiLive();
         };
         document.getElementById('btnUpBoneJade').onclick = () => {
-          if (save.jade < bJadeCost) return;
+          const capNow = getRealmCap('boneRoot');
+          const curNow = save.boneRoot || 0;
+          if (curNow >= capNow || save.jade < bJadeCost) return;
           save.jade -= bJadeCost;
-          save.boneRoot = (save.boneRoot || 0) + 2;
+          save.boneRoot = Math.min(capNow, curNow + 2);
           syncCastleHp(); persistLocalSave(); renderMainPanel(); updateUiLive();
         };
       } else if (statsTab === 'arts') {
         const aLv = save.artsMastery || 0;
-        const aCost = Math.round(1500 * Math.pow(1.45, aLv));
-        const aJadeCost = 12 + Math.floor(aLv / 3) * 5;
+        const aCap = getRealmCap('artsMastery');
+        const aAtCap = aLv >= aCap;
+        const aCost = 10000 * Math.pow(1.72, aLv);
+        const aJadeCost = 35 + Math.floor(aLv / 2) * 15;
         body.innerHTML = `
           <div class="grid-2">
             <div class="card">
               <div class="card-info">
-                <div class="card-title c-rose">Học Nghệ Thần Công (Cấp ${aLv})</div>
-                <div class="card-sub">Hệ số ×${artsMasteryMult().toFixed(2)} • Tăng sát thương & tốc độ đánh toàn đội</div>
+                <div class="card-title c-rose">Học Nghệ Thần Công (Cấp ${aLv}/${aCap})</div>
+                <div class="card-sub">${aAtCap ? 'Đạt giới hạn cảnh giới — Hãy đột phá để nâng tiếp!' : `Hệ số ×${artsMasteryMult().toFixed(2)} • Tăng sát thương & tốc độ đánh toàn đội`}</div>
               </div>
-              <button id="btnUpArtsGold" class="act-btn primary">${fmt(aCost)} Đá</button>
+              <button id="btnUpArtsGold" class="act-btn primary" ${aAtCap || save.gold < aCost ? 'disabled' : ''}>${aAtCap ? 'Trần Cảnh Giới' : fmt(aCost) + ' Đá'}</button>
             </div>
             <div class="card">
               <div class="card-info">
                 <div class="card-title c-amber">Ngộ Học Nghệ Tiên Ngọc</div>
-                <div class="card-sub">Tăng nhanh 2 cấp Học Nghệ • Tốn ${aJadeCost} Tiên Ngọc</div>
+                <div class="card-sub">Tăng nhanh 2 cấp Học Nghệ (tối đa ${aCap}) • Tốn ${aJadeCost} Tiên Ngọc</div>
               </div>
-              <button id="btnUpArtsJade" class="act-btn gold">${aJadeCost} Ngọc</button>
+              <button id="btnUpArtsJade" class="act-btn gold" ${aAtCap || save.jade < aJadeCost ? 'disabled' : ''}>${aAtCap ? 'Trần Cảnh Giới' : aJadeCost + ' Ngọc'}</button>
             </div>
           </div>`;
         document.getElementById('btnUpArtsGold').onclick = () => {
-          if (save.gold < aCost) return;
+          if ((save.artsMastery || 0) >= getRealmCap('artsMastery') || save.gold < aCost) return;
           save.gold -= aCost;
           save.artsMastery = (save.artsMastery || 0) + 1;
           persistLocalSave(); renderMainPanel(); updateUiLive();
         };
         document.getElementById('btnUpArtsJade').onclick = () => {
-          if (save.jade < aJadeCost) return;
+          const capNow = getRealmCap('artsMastery');
+          const curNow = save.artsMastery || 0;
+          if (curNow >= capNow || save.jade < aJadeCost) return;
           save.jade -= aJadeCost;
-          save.artsMastery = (save.artsMastery || 0) + 2;
+          save.artsMastery = Math.min(capNow, curNow + 2);
           persistLocalSave(); renderMainPanel(); updateUiLive();
         };
       } else if (statsTab === 'title') {
         const tLv = save.titleLevel || 0;
-        const tCostJade = 25 + tLv * 10;
+        const tCap = getRealmCap('title');
+        const tAtCap = tLv >= tCap;
+        const tCostJade = 60 + tLv * 30;
         body.innerHTML = `
           <div class="card bt-card" style="margin-bottom:7px">
             <div class="card-info">
-              <div class="card-title c-amber">Danh Hiệu Hiện Tại: ${currentTitleName()}</div>
-              <div class="card-sub">Khuếch đại ×${titleMult().toFixed(2)} Sát Thương, Linh Thạch & Linh Khí • Cấp 3/6/9/12/15 mở bậc danh hiệu mới</div>
+              <div class="card-title c-amber">Danh Hiệu: ${currentTitleName()} (${tLv}/${tCap})</div>
+              <div class="card-sub">Khuếch đại ×${titleMult().toFixed(2)} Sát Thương, Linh Thạch & Linh Khí • Đột phá cảnh giới để mở thêm trần danh hiệu</div>
             </div>
-            <button id="btnUpTitle" class="act-btn gold">Thăng (${tCostJade} Ngọc)</button>
+            <button id="btnUpTitle" class="act-btn gold" ${tAtCap || save.jade < tCostJade ? 'disabled' : ''}>${tAtCap ? 'Trần Cảnh Giới' : 'Thăng (' + tCostJade + ' Ngọc)'}</button>
           </div>
           <div class="grid-2">
             ${TITLE_RANKS.map((tName, idx) => {
@@ -8893,7 +9460,7 @@
             }).join('')}
           </div>`;
         document.getElementById('btnUpTitle').onclick = () => {
-          if (save.jade < tCostJade) return;
+          if ((save.titleLevel || 0) >= getRealmCap('title') || save.jade < tCostJade) return;
           save.jade -= tCostJade;
           save.titleLevel = (save.titleLevel || 0) + 1;
           persistLocalSave(); renderMainPanel(); updateUiLive();
@@ -8937,10 +9504,11 @@
 
     if (activeNav === 'forge') {
       const qLower = searchQuery.trim().toLowerCase();
+      const fCap = getRealmCap('forge');
       const filtered = FORGE_DEFS.filter((f) => !qLower || f.name.toLowerCase().includes(qLower) || f.tier.toLowerCase().includes(qLower) || f.slot.toLowerCase().includes(qLower));
       mainPanel.innerHTML = `
         <div class="panel-head">
-          <div style="font-size:12px;font-weight:800;color:#fb7185">Lò Luyện Thần Binh (${filtered.length}/36) • Tiến Hóa Vô Hạn</div>
+          <div style="font-size:12px;font-weight:800;color:#fb7185">Lò Luyện Thần Binh (${filtered.length}/36) • Trần Cảnh Giới: Lv.${fCap}/${SYSTEM_CAPS.forge}</div>
           <button id="btnForgeAll" class="act-btn gold">Rèn Nhanh Tất Cả</button>
         </div>
         <div class="units" id="forgeGrid"></div>`;
@@ -8948,7 +9516,8 @@
         let up = 0;
         for (const f of FORGE_DEFS) {
           const lv = (save.forge && save.forge[f.id]) || 0;
-          const cost = f.baseCost * Math.pow(1.42, lv);
+          if (lv >= fCap) continue;
+          const cost = f.baseCost * 5 * Math.pow(1.62, lv);
           if (save.gold >= cost) {
             save.gold -= cost;
             save.forge[f.id] = lv + 1;
@@ -8960,23 +9529,24 @@
       const grid = document.getElementById('forgeGrid');
       for (const f of filtered) {
         const lv = (save.forge && save.forge[f.id]) || 0;
+        const atCap = lv >= fCap;
         const stars = unitEvoStars(lv);
-        const cost = f.baseCost * Math.pow(1.42, lv);
+        const cost = f.baseCost * 5 * Math.pow(1.62, lv);
         const card = document.createElement('button');
         card.className = 'unit-btn';
-        card.disabled = save.gold < cost;
+        card.disabled = atCap || save.gold < cost;
         card.innerHTML = `
           <div class="slot-thumb anim-bob">${getEntitySpriteHtml(f.id, 'tower', f.color, 'turret')}</div>
           <div style="flex:1;min-width:0">
-            <div class="u-name" style="color:${f.color}">${f.name} <span class="u-meta">Lv.${lv}</span><span class="u-star">${stars > 0 ? '★' + stars : ''}</span></div>
+            <div class="u-name" style="color:${f.color}">${f.name} <span class="u-meta">Lv.${lv}/${fCap}</span><span class="u-star">${stars > 0 ? '★' + stars : ''}</span></div>
             <div class="u-meta">${f.desc}</div>
           </div>
           <div class="u-right">
-            <div class="u-cost">${fmt(cost)}</div>
-            <div class="u-act">${lv === 0 ? 'Đúc' : '+1 Cấp'}</div>
+            <div class="u-cost">${atCap ? 'Đạt Trần' : fmt(cost)}</div>
+            <div class="u-act">${atCap ? 'Đột phá mở thêm' : (lv === 0 ? 'Đúc' : '+1 Cấp')}</div>
           </div>`;
         card.onclick = () => {
-          if (save.gold < cost) return;
+          if (atCap || save.gold < cost) return;
           save.gold -= cost;
           save.forge[f.id] = lv + 1;
           playSfx(620, 0.08);
@@ -8990,18 +9560,59 @@
 
     if (activeNav === 'meridian') {
       const qLower = searchQuery.trim().toLowerCase();
-      const filtered = MERIDIAN_DEFS.filter((m) => !qLower || m.name.toLowerCase().includes(qLower) || m.groupName.toLowerCase().includes(qLower));
+      const vessels = [
+        { key: 'all', label: 'Tất Cả (8 Mạch)', reqRealm: 0 },
+        { key: 'nham', label: 'Nhâm Mạch', reqRealm: 0 },
+        { key: 'doc', label: 'Đốc Mạch', reqRealm: 3 },
+        { key: 'xung', label: 'Xung Mạch', reqRealm: 6 },
+        { key: 'doi', label: 'Đới Mạch', reqRealm: 9 },
+        { key: 'am_duy', label: 'Âm Duy', reqRealm: 12 },
+        { key: 'duong_duy', label: 'Dương Duy', reqRealm: 15 },
+        { key: 'am_kieu', label: 'Âm Kiều', reqRealm: 18 },
+        { key: 'duong_kieu', label: 'Dương Kiều', reqRealm: 21 }
+      ];
+      const openedCount = MERIDIAN_DEFS.filter((m) => ((save.meridians && save.meridians[m.id]) || 0) > 0).length;
+      const totalLevels = MERIDIAN_DEFS.reduce((acc, m) => acc + Math.min(SYSTEM_CAPS.meridianNode, (save.meridians && save.meridians[m.id]) || 0), 0);
+      const curNodeCap = getRealmCap('meridianNode');
+
+      const filtered = MERIDIAN_DEFS.filter((m) => {
+        if (meridianVessel !== 'all' && m.groupKey !== meridianVessel) return false;
+        if (qLower && !m.name.toLowerCase().includes(qLower) && !m.groupName.toLowerCase().includes(qLower)) return false;
+        return true;
+      });
+
       mainPanel.innerHTML = `
-        <div class="panel-head">
-          <div style="font-size:12px;font-weight:800;color:#38bdf8">Kỳ Kinh Bát Mạch & 48 Huyệt Đạo • Hệ số ×${meridianGlobalMult().toFixed(2)}</div>
-          <button id="btnMeridianAll" class="act-btn primary">Xung Mạch Nhanh</button>
+        <div class="meridian-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:13px;font-weight:900;color:#38bdf8">Kỳ Kinh Bát Mạch • Đại Chu Thiên</div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px">Đã thông: <strong style="color:#fde047">${openedCount}/48</strong> huyệt (${totalLevels} tầng) • Trần cảnh giới: <strong style="color:#4ade80">Tầng ${curNodeCap}/${SYSTEM_CAPS.meridianNode}</strong> • Khuếch đại: <strong style="color:#38bdf8">×${meridianGlobalMult().toFixed(2)}</strong> (Tối đa ×500)</div>
+            </div>
+            <button id="btnMeridianAll" class="act-btn primary">Xung Mạch Đang Mở</button>
+          </div>
+          <div class="meridian-vessel-tabs" id="meridianVesselTabs"></div>
         </div>
-        <div class="units" id="meridianGrid"></div>`;
+        <div class="meridian-chain" id="meridianGrid"></div>`;
+
+      const vTabs = document.getElementById('meridianVesselTabs');
+      for (const v of vessels) {
+        const unlockedV = (save.realm || 0) >= v.reqRealm;
+        const b = document.createElement('button');
+        b.className = 'vessel-chip' + (meridianVessel === v.key ? ' active' : '');
+        b.textContent = unlockedV ? v.label : `${v.label} (${realmName(v.reqRealm)})`;
+        b.onclick = () => { meridianVessel = v.key; renderMainPanel(); };
+        vTabs.appendChild(b);
+      }
+
       document.getElementById('btnMeridianAll').onclick = () => {
         let up = 0;
-        for (const m of MERIDIAN_DEFS) {
+        for (let idx = 0; idx < MERIDIAN_DEFS.length; idx++) {
+          const m = MERIDIAN_DEFS[idx];
+          const nodeCap = getMeridianNodeCap(idx);
+          if (nodeCap <= 0 || !isMeridianNodeUnlocked(idx)) continue;
           const lv = (save.meridians && save.meridians[m.id]) || 0;
-          const cost = m.baseQi * Math.pow(1.48, lv);
+          if (lv >= nodeCap) continue;
+          const cost = m.baseQi * 5 * Math.pow(1.65, lv);
           if (save.qi >= cost) {
             save.qi -= cost;
             save.meridians[m.id] = lv + 1;
@@ -9010,25 +9621,45 @@
         }
         if (up > 0) { playSfx(580, 0.12); persistLocalSave(); renderMainPanel(); updateUiLive(); }
       };
+
       const grid = document.getElementById('meridianGrid');
       for (const m of filtered) {
-        const lv = (save.meridians && save.meridians[m.id]) || 0;
-        const cost = m.baseQi * Math.pow(1.48, lv);
-        const card = document.createElement('button');
-        card.className = 'unit-btn';
-        card.disabled = save.qi < cost;
+        const idx = MERIDIAN_DEFS.findIndex((x) => x.id === m.id);
+        const vesselIdx = Math.floor(idx / 6);
+        const reqRealm = vesselIdx * 3;
+        const nodeCap = getMeridianNodeCap(idx);
+        const seqUnlocked = isMeridianNodeUnlocked(idx);
+        const lv = Math.min(SYSTEM_CAPS.meridianNode, (save.meridians && save.meridians[m.id]) || 0);
+        const atCap = nodeCap > 0 && lv >= nodeCap;
+        const cost = m.baseQi * 5 * Math.pow(1.65, lv);
+
+        const card = document.createElement('div');
+        const stateCls = atCap ? 'maxed' : (nodeCap > 0 && seqUnlocked) ? 'unlocked' : 'locked';
+        card.className = `acupoint-card ${stateCls}`;
+
+        let btnLabel = '';
+        let btnDisabled = true;
+        if (nodeCap <= 0) {
+          btnLabel = `Cần ${realmName(reqRealm)}`;
+        } else if (!seqUnlocked) {
+          btnLabel = 'Thông huyệt trước';
+        } else if (atCap) {
+          btnLabel = lv >= SYSTEM_CAPS.meridianNode ? 'Đạt Đỉnh 50' : 'Trần Cảnh Giới';
+        } else {
+          btnLabel = `${fmt(cost)} Khí`;
+          btnDisabled = save.qi < cost;
+        }
+
         card.innerHTML = `
-          <div class="slot-thumb anim-bob">${getEntitySpriteHtml(m.id, 'stat', m.color, 'stat')}</div>
+          <div class="acupoint-orb" style="color:${m.color}">${(idx % 6) + 1}</div>
           <div style="flex:1;min-width:0">
-            <div class="u-name" style="color:${m.color}">${m.name} <span class="u-meta">Tầng ${lv}</span></div>
-            <div class="u-meta">${m.desc}</div>
+            <div class="u-name" style="color:${m.color}">${m.name}<span class="cap-pill ${atCap ? 'max' : ''}">${nodeCap > 0 ? `Tầng ${lv}/${nodeCap}` : 'Khóa'}</span></div>
+            <div class="u-meta">+${m.bonusPct}%/tầng (Hiện +${lv * m.bonusPct}%) • ${m.groupName}</div>
           </div>
-          <div class="u-right">
-            <div class="u-cost" style="color:#38bdf8">${fmt(cost)} Khí</div>
-            <div class="u-act">${lv === 0 ? 'Khai Thông' : '+1 Tầng'}</div>
-          </div>`;
-        card.onclick = () => {
-          if (save.qi < cost) return;
+          <button class="act-btn ${atCap ? 'gold' : 'primary'}" ${btnDisabled ? 'disabled' : ''}>${btnLabel}</button>`;
+
+        card.querySelector('button').onclick = () => {
+          if (btnDisabled) return;
           save.qi -= cost;
           save.meridians[m.id] = lv + 1;
           playSfx(580, 0.08);
@@ -9041,10 +9672,11 @@
 
     if (activeNav === 'garden') {
       const qLower = searchQuery.trim().toLowerCase();
+      const gCap = getRealmCap('herb');
       const filtered = HERB_DEFS.filter((h) => !qLower || h.name.toLowerCase().includes(qLower) || h.stat.toLowerCase().includes(qLower));
       mainPanel.innerHTML = `
         <div class="panel-head">
-          <div style="font-size:12px;font-weight:800;color:#4ade80">Linh Điền Tiên Thảo (36 Loại) • Hệ số ×${herbGlobalMult().toFixed(2)}</div>
+          <div style="font-size:12px;font-weight:800;color:#4ade80">Linh Điền Tiên Thảo (36 Loại) • Trần: Cấp ${gCap}/${SYSTEM_CAPS.herb} • ×${herbGlobalMult().toFixed(2)}</div>
           <button id="btnHarvestAllHerbs" class="act-btn green">Bồi Dưỡng Tất Cả</button>
         </div>
         <div class="units" id="gardenGrid"></div>`;
@@ -9052,7 +9684,8 @@
         let up = 0;
         for (const h of HERB_DEFS) {
           const lv = (save.herbs && save.herbs[h.id]) || 0;
-          const cost = h.baseCost * Math.pow(1.44, lv);
+          if (lv >= gCap) continue;
+          const cost = h.baseCost * 5 * Math.pow(1.64, lv);
           if (save.gold >= cost) {
             save.gold -= cost;
             save.herbs[h.id] = lv + 1;
@@ -9064,22 +9697,23 @@
       const grid = document.getElementById('gardenGrid');
       for (const h of filtered) {
         const lv = (save.herbs && save.herbs[h.id]) || 0;
-        const cost = h.baseCost * Math.pow(1.44, lv);
+        const atCap = lv >= gCap;
+        const cost = h.baseCost * 5 * Math.pow(1.64, lv);
         const card = document.createElement('button');
         card.className = 'unit-btn';
-        card.disabled = save.gold < cost;
+        card.disabled = atCap || save.gold < cost;
         card.innerHTML = `
           <div class="slot-thumb anim-bob">${getEntitySpriteHtml(h.id, 'pill', h.color, 'pill')}</div>
           <div style="flex:1;min-width:0">
-            <div class="u-name" style="color:${h.color}">${h.name} <span class="u-meta">Cấp ${lv}</span></div>
+            <div class="u-name" style="color:${h.color}">${h.name} <span class="u-meta">Cấp ${lv}/${gCap}</span></div>
             <div class="u-meta">${h.desc}</div>
           </div>
           <div class="u-right">
-            <div class="u-cost">${fmt(cost)}</div>
-            <div class="u-act">${lv === 0 ? 'Gieo Trồng' : 'Thu & Luyện'}</div>
+            <div class="u-cost">${atCap ? 'Đạt Trần' : fmt(cost)}</div>
+            <div class="u-act">${atCap ? 'Đột phá mở thêm' : (lv === 0 ? 'Gieo Trồng' : 'Thu & Luyện')}</div>
           </div>`;
         card.onclick = () => {
-          if (save.gold < cost) return;
+          if (atCap || save.gold < cost) return;
           save.gold -= cost;
           save.herbs[h.id] = lv + 1;
           playSfx(680, 0.08);
@@ -9155,67 +9789,138 @@
       const bulkBtn = document.getElementById('btnCodexBulk');
 
       if (codexTab === 'achievements') {
+        const sum = achievementStatsSummary();
+        const readyList = ACHIEVEMENT_DEFS.filter((a) => !(save.achievements && save.achievements[a.id]) && getAchievementProgress(a) >= a.target);
         bulkBtn.style.display = 'inline-block';
-        bulkBtn.textContent = 'Nhận Tất Cả';
-        const getAchProgress = (a) => {
-          if (a.kind === 'wave') return save.bestWave;
-          if (a.kind === 'kills') return save.totalKills;
-          if (a.kind === 'level') return save.level;
-          return save.castleLevel;
+        bulkBtn.textContent = readyList.length > 0 ? `Nhận Tất Cả (${readyList.length})` : 'Đã Nhận Hết';
+        bulkBtn.disabled = readyList.length === 0;
+
+        const claimAchievement = (a) => {
+          if (save.achievements[a.id]) return false;
+          if (getAchievementProgress(a) < a.target) return false;
+          save.achievements[a.id] = true;
+          save.jade += (a.jade || 0);
+          if (a.pts) save.statPoints += a.pts;
+          return true;
         };
+
         bulkBtn.onclick = () => {
           let got = 0;
+          let jadeSum = 0;
+          let ptsSum = 0;
           for (const a of ACHIEVEMENT_DEFS) {
-            if (save.achievements[a.id]) continue;
-            if (getAchProgress(a) >= a.target) {
-              save.achievements[a.id] = true;
-              save.jade += a.jade;
+            if (claimAchievement(a)) {
               got++;
+              jadeSum += (a.jade || 0);
+              ptsSum += (a.pts || 0);
             }
           }
-          if (got > 0) { playSfx(780, 0.14); persistLocalSave(); renderMainPanel(); updateUiLive(); }
+          if (got > 0) {
+            playSfx(780, 0.15);
+            rt.texts.push({ x: CANVAS_W / 2 + 60, y: 135, value: `Nhận ${got} Thành Tựu: +${jadeSum} Ngọc${ptsSum > 0 ? ` +${ptsSum} Điểm` : ''}!`, life: 2.4, color: '#facc15', big: true });
+            persistLocalSave(); renderMainPanel(); updateUiLive();
+          }
         };
-        for (const a of ACHIEVEMENT_DEFS.filter((x) => !qLower || x.name.toLowerCase().includes(qLower) || x.cat.toLowerCase().includes(qLower))) {
+
+        // Insert Achievement Summary Banner & Category Filter Chips right before #codexGrid
+        const banner = document.createElement('div');
+        banner.className = 'ach-hero-banner';
+        const pctTotal = Math.min(100, (sum.claimedCount / Math.max(1, sum.totalCount)) * 100);
+        const nextMilestone = (sum.milestoneTier + 1) * 10;
+        banner.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:13px;font-weight:900;color:#e879f9">Bảng Vàng Thành Tựu • Bậc Ấn Ký ${sum.milestoneTier}</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:2px">Hoàn thành: <strong style="color:#fde047">${sum.claimedCount}/${sum.totalCount}</strong> (Mốc tiếp ${nextMilestone} nhận +25% toàn diện) • Khuếch đại: <strong style="color:#4ade80">×${sum.dmgMult.toFixed(2)} DMG</strong></div>
+            </div>
+            <span class="tier-badge open">Sẵn sàng: ${readyList.length}</span>
+          </div>
+          <div class="ach-prog-track"><div class="ach-prog-fill" style="width:${pctTotal.toFixed(1)}%"></div></div>
+          <div class="ach-cat-tabs" id="achCatTabs"></div>`;
+        mainPanel.insertBefore(banner, grid);
+
+        const cats = ['all', 'ready', 'Đột Phá', 'Luân Hồi', 'Kỳ Mạch', 'Thần Thú', 'Vượt Ải', 'Trảm Yêu', 'Cảnh Giới', 'Tháp Đạo', 'Luyện Khí', 'Linh Điền'];
+        const catLabels = { all: 'Tất Cả', ready: `Có Thể Nhận (${readyList.length})` };
+        const catBar = banner.querySelector('#achCatTabs');
+        for (const c of cats) {
+          const btn = document.createElement('button');
+          btn.className = 'ach-cat-chip' + (achCat === c ? ' active' : '');
+          btn.textContent = catLabels[c] || c;
+          btn.onclick = () => { achCat = c; renderMainPanel(); };
+          catBar.appendChild(btn);
+        }
+
+        // Update tab title dynamically
+        const tabAchBtn = document.getElementById('tabCodexAch');
+        if (tabAchBtn) tabAchBtn.textContent = `${sum.totalCount} Thành Tựu`;
+
+        // Filter & sort: Ready first, then In-Progress, then Claimed
+        const filtered = ACHIEVEMENT_DEFS.filter((x) => {
+          const isClaimed = !!(save.achievements && save.achievements[x.id]);
+          const isReady = !isClaimed && getAchievementProgress(x) >= x.target;
+          if (achCat === 'ready' && !isReady) return false;
+          if (achCat !== 'all' && achCat !== 'ready' && x.cat !== achCat) return false;
+          if (qLower && !x.name.toLowerCase().includes(qLower) && !x.cat.toLowerCase().includes(qLower) && !x.desc.toLowerCase().includes(qLower)) return false;
+          return true;
+        }).sort((a, b) => {
+          const ca = !!(save.achievements && save.achievements[a.id]);
+          const cb = !!(save.achievements && save.achievements[b.id]);
+          const ra = !ca && getAchievementProgress(a) >= a.target ? 0 : ca ? 2 : 1;
+          const rb = !cb && getAchievementProgress(b) >= b.target ? 0 : cb ? 2 : 1;
+          return ra - rb;
+        });
+
+        for (const a of filtered) {
           const claimed = !!(save.achievements && save.achievements[a.id]);
-          const cur = getAchProgress(a);
+          const cur = getAchievementProgress(a);
+          const pct = Math.min(100, (cur / Math.max(1, a.target)) * 100);
           const ready = !claimed && cur >= a.target;
           const card = document.createElement('div');
-          card.className = 'card ' + (ready ? 'quest-ready' : '');
+          card.className = 'ach-card ' + (ready ? 'ready' : claimed ? 'claimed' : '');
+          const medalColor = claimed ? '#4ade80' : ready ? '#facc15' : '#38bdf8';
           card.innerHTML = `
+            <div class="ach-medal" style="color:${medalColor}">${claimed ? '✓' : Math.floor(pct) + '%'}</div>
             <div class="card-info" style="flex:1">
-              <div class="card-title" style="color:${claimed ? '#4ade80' : '#2dd4bf'}">[${a.cat}] ${a.name} (${fmt(cur)}/${fmt(a.target)})</div>
-              <div class="card-sub">${a.desc}</div>
+              <div class="card-title" style="color:${medalColor}">[${a.cat}] ${a.name}</div>
+              <div class="card-sub">Tiến độ: ${fmt(Math.min(cur, a.target))} / ${fmt(a.target)}</div>
+              <div class="ach-mini-bar"><div class="ach-mini-fill" style="width:${pct.toFixed(1)}%"></div></div>
+              <div class="ach-reward-tags">
+                <span class="ach-rtag" style="color:#2dd4bf">+${a.jade} Ngọc</span>
+                ${a.pts ? `<span class="ach-rtag" style="color:#4ade80">+${a.pts} Điểm</span>` : ''}
+                <span class="ach-rtag" style="color:#fda4af">+${a.dmgPct}% DMG</span>
+              </div>
             </div>
-            <button class="act-btn ${claimed ? '' : 'gold'}" ${ready ? '' : 'disabled'}>${claimed ? 'Đã Nhận' : ready ? 'Nhận' : 'Chưa Đạt'}</button>`;
+            <button class="act-btn ${ready ? 'green' : claimed ? '' : 'gold'}" ${ready ? '' : 'disabled'}>${claimed ? 'Đã Nhận' : ready ? 'Nhận' : 'Chưa Đạt'}</button>`;
           card.querySelector('button').onclick = () => {
-            if (!ready) return;
-            save.achievements[a.id] = true;
-            save.jade += a.jade;
-            playSfx(780, 0.1);
+            if (!claimAchievement(a)) return;
+            playSfx(780, 0.11);
+            rt.texts.push({ x: CANVAS_W / 2 + 60, y: 140, value: `Thành Tựu: +${a.jade} Ngọc${a.pts ? ` +${a.pts} Điểm` : ''}!`, life: 2.1, color: '#4ade80', big: true });
             persistLocalSave(); renderMainPanel(); updateUiLive();
           };
           grid.appendChild(card);
         }
       } else if (codexTab === 'formations') {
+        const fmCap = getRealmCap('formation');
         for (const f of FORMATION_DEFS.filter((x) => !qLower || x.name.toLowerCase().includes(qLower))) {
           const lv = (save.formations && save.formations[f.id]) || 0;
-          const cost = f.baseCost * Math.pow(1.52, lv);
+          const atCap = lv >= fmCap;
+          const cost = f.baseCost * 5 * Math.pow(1.72, lv);
           const isEquipped = save.activeFormation === f.id;
           const card = document.createElement('div');
           card.className = 'card ' + (isEquipped ? 'quest-ready' : '');
           card.innerHTML = `
             <div class="slot-thumb anim-bob">${getEntitySpriteHtml(f.id, 'stat', f.color, 'stat')}</div>
             <div class="card-info" style="flex:1">
-              <div class="card-title" style="color:${f.color}">${f.name} (Cấp ${lv}) ${isEquipped ? '• Đang Bày Trận' : ''}</div>
+              <div class="card-title" style="color:${f.color}">${f.name} (Cấp ${lv}/${fmCap}) ${isEquipped ? '• Đang Bày Trận' : ''}</div>
               <div class="card-sub">+${f.dmgPct}% DMG/cấp • ${f.lore}</div>
             </div>
             <div style="display:flex;gap:4px;flex-shrink:0">
-              <button class="act-btn primary" ${save.gold < cost ? 'disabled' : ''}>${fmt(cost)}</button>
+              <button class="act-btn primary" ${atCap || save.gold < cost ? 'disabled' : ''}>${atCap ? 'Trần' : fmt(cost)}</button>
               ${lv > 0 && !isEquipped ? '<button class="act-btn gold">Bày</button>' : ''}
             </div>`;
           const btns = card.querySelectorAll('button');
           btns[0].onclick = () => {
-            if (save.gold < cost) return;
+            if (atCap || save.gold < cost) return;
             save.gold -= cost;
             save.formations[f.id] = lv + 1;
             save.activeFormation = f.id;
@@ -9231,20 +9936,22 @@
           grid.appendChild(card);
         }
       } else if (codexTab === 'stars') {
+        const stCap = getRealmCap('constellation');
         for (const c of CONSTELLATION_DEFS.filter((x) => !qLower || x.name.toLowerCase().includes(qLower) || x.palace.toLowerCase().includes(qLower))) {
           const lv = (save.constellations && save.constellations[c.id]) || 0;
-          const cost = c.baseQi * Math.pow(1.46, lv);
+          const atCap = lv >= stCap;
+          const cost = c.baseQi * 5 * Math.pow(1.66, lv);
           const card = document.createElement('div');
           card.className = 'card';
           card.innerHTML = `
             <div class="slot-thumb anim-bob">${getEntitySpriteHtml(c.id, 'stat', c.color, 'stat')}</div>
             <div class="card-info" style="flex:1">
-              <div class="card-title" style="color:${c.color}">[${c.palace}] ${c.name} (Bậc ${lv})</div>
+              <div class="card-title" style="color:${c.color}">[${c.palace}] ${c.name} (Bậc ${lv}/${stCap})</div>
               <div class="card-sub">+${c.multPct}% Toàn Năng/bậc • ${c.lore}</div>
             </div>
-            <button class="act-btn primary" ${save.qi < cost ? 'disabled' : ''}>${fmt(cost)} Khí</button>`;
+            <button class="act-btn primary" ${atCap || save.qi < cost ? 'disabled' : ''}>${atCap ? 'Trần' : fmt(cost) + ' Khí'}</button>`;
           card.querySelector('button').onclick = () => {
-            if (save.qi < cost) return;
+            if (atCap || save.qi < cost) return;
             save.qi -= cost;
             save.constellations[c.id] = lv + 1;
             playSfx(720, 0.08);
@@ -9253,13 +9960,15 @@
           grid.appendChild(card);
         }
       } else if (codexTab === 'scriptures') {
+        const scCap = getRealmCap('scripture');
         bulkBtn.style.display = 'inline-block';
         bulkBtn.textContent = 'Ngộ Nhanh Bí Tịch';
         bulkBtn.onclick = () => {
           let up = 0;
           for (const s of SCRIPTURE_DEFS) {
             const lv = (save.scriptures && save.scriptures[s.id]) || 0;
-            const cost = s.baseGold * Math.pow(1.44, lv);
+            if (lv >= scCap) continue;
+            const cost = s.baseGold * 5 * Math.pow(1.64, lv);
             if (save.gold >= cost) {
               save.gold -= cost;
               save.scriptures[s.id] = lv + 1;
@@ -9270,18 +9979,19 @@
         };
         for (const s of SCRIPTURE_DEFS.filter((x) => !qLower || x.name.toLowerCase().includes(qLower))) {
           const lv = (save.scriptures && save.scriptures[s.id]) || 0;
-          const cost = s.baseGold * Math.pow(1.44, lv);
+          const atCap = lv >= scCap;
+          const cost = s.baseGold * 5 * Math.pow(1.64, lv);
           const card = document.createElement('div');
           card.className = 'card';
           card.innerHTML = `
             <div class="slot-thumb anim-bob">${getEntitySpriteHtml(s.id, 'quest', s.color, 'quest')}</div>
             <div class="card-info" style="flex:1">
-              <div class="card-title" style="color:${s.color}">[Tầng ${s.tier}] ${s.name} (Cấp ${lv})</div>
+              <div class="card-title" style="color:${s.color}">[Tầng ${s.tier}] ${s.name} (Cấp ${lv}/${scCap})</div>
               <div class="card-sub">+${s.dmgPct}% DMG/cấp • ${s.lore}</div>
             </div>
-            <button class="act-btn gold" ${save.gold < cost ? 'disabled' : ''}>${fmt(cost)}</button>`;
+            <button class="act-btn gold" ${atCap || save.gold < cost ? 'disabled' : ''}>${atCap ? 'Trần' : fmt(cost)}</button>`;
           card.querySelector('button').onclick = () => {
-            if (save.gold < cost) return;
+            if (atCap || save.gold < cost) return;
             save.gold -= cost;
             save.scriptures[s.id] = lv + 1;
             playSfx(680, 0.08);
@@ -9321,7 +10031,7 @@
   }
 
   function updateMainPanelLive() {
-    const key = `${activeNav}:${armyFilter}:${buyMult}:${alchemyTab}:${statsTab}:${codexTab}:${searchQuery}`;
+    const key = `${activeNav}:${armyFilter}:${buyMult}:${alchemyTab}:${statsTab}:${codexTab}:${meridianVessel}:${achCat}:${searchQuery}`;
     if (renderedPanelKey !== key) { renderMainPanel(); return; }
 
     if (activeNav === 'army') {
@@ -9332,23 +10042,28 @@
         const u = HEROES.find((h) => h.id === btn.dataset.uid);
         if (!u) continue;
         const lv = save.heroes[u.id] || 0;
+        const hCap = getRealmCap('hero');
+        const room = Math.max(0, hCap - lv);
+        const atCap = room <= 0;
         const stars = unitEvoStars(lv);
         let qty = 1, cost = 0;
-        if (buyMult === 'max') {
-          const res = maxAffordableHero(u, lv, save.gold);
-          qty = Math.max(1, res.count);
-          cost = res.count > 0 ? res.total : heroCostSingle(u, lv);
-        } else {
-          qty = buyMult;
-          cost = heroCostBulk(u, lv, qty);
+        if (!atCap) {
+          if (buyMult === 'max') {
+            const res = maxAffordableHero(u, lv, save.gold);
+            qty = Math.min(room, Math.max(1, res.count));
+            cost = res.count > 0 ? res.total : heroCostSingle(u, lv);
+          } else {
+            qty = Math.min(room, buyMult);
+            cost = heroCostBulk(u, lv, qty);
+          }
         }
         const dmg = heroDamage(u, Math.max(1, lv));
-        btn.disabled = save.gold < cost;
-        btn.querySelector('.u-lv').textContent = lv > 0 ? `Lv.${lv}` : '';
+        btn.disabled = atCap || save.gold < cost;
+        btn.querySelector('.u-lv').textContent = `Lv.${lv}/${hCap}`;
         btn.querySelector('.u-star').textContent = stars > 0 ? `★${stars}` : '';
         btn.querySelector('.u-dmg').textContent = `DMG: ${fmt(dmg)}`;
-        btn.querySelector('.u-cost').textContent = fmt(cost);
-        btn.querySelector('.u-act').textContent = lv === 0 ? 'Chiêu mộ' : '+' + qty + ' cấp';
+        btn.querySelector('.u-cost').textContent = atCap ? 'Đạt Trần' : fmt(cost);
+        btn.querySelector('.u-act').textContent = atCap ? 'Đột phá mở thêm' : (lv === 0 ? 'Chiêu mộ' : '+' + qty + ' cấp');
       }
       return;
     }
@@ -9401,49 +10116,78 @@
       btSub.textContent = `Tỉ lệ ${Math.round(breakthroughChance(save.realm) * 100)}% • Cần ${fmt(reqQi)} Khí`;
       document.getElementById('actBt').disabled = save.qi < reqQi;
 
-      document.getElementById('cultCastleTitle').textContent = `${tier.name} (Lv.${save.castleLevel})`;
-      document.getElementById('cultCastleSub').textContent = `Bậc ${tier.evoStage} (×${tier.evoMult.toFixed(1)} lực) • Tiếp: Lv.${tier.nextEvoLv}`;
+      const cCap = getRealmCap('castle');
+      const cAtCap = save.castleLevel >= cCap;
+      document.getElementById('cultCastleTitle').textContent = `${tier.name} (Lv.${save.castleLevel}/${cCap})`;
+      document.getElementById('cultCastleSub').textContent = cAtCap ? 'Đạt giới hạn cảnh giới — Hãy đột phá để mở cấp tiếp!' : `Bậc ${tier.evoStage} (×${tier.evoMult.toFixed(1)} lực) • Tiếp: Lv.${tier.nextEvoLv}`;
       const actCastle = document.getElementById('actCastle');
-      actCastle.textContent = fmt(cCost);
-      actCastle.disabled = save.gold < cCost;
+      actCastle.textContent = cAtCap ? 'Trần Cảnh Giới' : fmt(cCost);
+      actCastle.disabled = cAtCap || save.gold < cCost;
 
-      document.getElementById('cultWeaponTitle').textContent = `Luyện Pháp Bảo (+${save.weaponLevel})`;
+      const wCap = getRealmCap('weapon');
+      const wAtCap = save.weaponLevel >= wCap;
+      document.getElementById('cultWeaponTitle').textContent = `Luyện Pháp Bảo (+${save.weaponLevel}/${wCap})`;
       const actWeapon = document.getElementById('actWeapon');
-      actWeapon.textContent = fmt(wCost);
-      actWeapon.disabled = save.gold < wCost;
+      actWeapon.textContent = wAtCap ? 'Trần Cảnh Giới' : fmt(wCost);
+      actWeapon.disabled = wAtCap || save.gold < wCost;
 
-      document.getElementById('cultCritTitle').textContent = `Tâm Pháp Bạo Kích (${critChance().toFixed(1)}%)`;
+      const crCap = getRealmCap('crit');
+      const crAtCap = save.critLevel >= crCap;
+      document.getElementById('cultCritTitle').textContent = `Tâm Pháp Bạo Kích (${critChance().toFixed(1)}% • ${save.critLevel}/${crCap})`;
       const actCrit = document.getElementById('actCrit');
-      actCrit.textContent = fmt(crCost);
-      actCrit.disabled = save.gold < crCost;
+      actCrit.textContent = crAtCap ? 'Trần Cảnh Giới' : fmt(crCost);
+      actCrit.disabled = crAtCap || save.gold < crCost;
 
       const mLvCur = Math.max(1, save.mineLevel || 1);
+      const mCap = getRealmCap('mine');
+      const mAtCap = mLvCur >= mCap;
       const mCostCur = mineUpgradeCost(mLvCur);
       const mTitleEl = document.getElementById('cultMineTitle');
       const mSubEl = document.getElementById('cultMineSub');
       const mBtnEl = document.getElementById('actMine');
       if (mTitleEl && mSubEl && mBtnEl) {
-        mTitleEl.textContent = `Mỏ Khoáng Linh Thạch (Cấp ${mLvCur})`;
-        mSubEl.textContent = `Khai thác +${fmt(mineGoldPerSec())}/s • Tự động cộng Linh Thạch`;
-        mBtnEl.textContent = fmt(mCostCur);
-        mBtnEl.disabled = save.gold < mCostCur;
+        mTitleEl.textContent = `Mỏ Khoáng Linh Thạch (Cấp ${mLvCur}/${mCap})`;
+        mSubEl.textContent = mAtCap ? `Khai thác +${fmt(mineGoldPerSec())}/s • Đạt trần cảnh giới` : `Khai thác +${fmt(mineGoldPerSec())}/s • Tự động cộng Linh Thạch`;
+        mBtnEl.textContent = mAtCap ? 'Trần Cảnh Giới' : fmt(mCostCur);
+        mBtnEl.disabled = mAtCap || save.gold < mCostCur;
+      }
+
+      const qLvCur = save.qiGenLevel || 0;
+      const qCapCur = getRealmCap('qiGenTranscend');
+      const qAtCap = qLvCur >= qCapCur;
+      const qCostCur = qiGenUpgradeCost(qLvCur);
+      const qTitleEl = document.getElementById('cultQiGenTitle');
+      const qSubEl = document.getElementById('cultQiGenSub');
+      const qBtnEl = document.getElementById('actQiGen');
+      const qBtn10El = document.getElementById('actQiGen10');
+      if (qTitleEl && qSubEl && qBtnEl) {
+        const isTranscendTier = qLvCur >= SYSTEM_CAPS.qiGenBasic;
+        qTitleEl.textContent = `Tụ Linh Trận (Lv.${qLvCur}/${qCapCur}${isTranscendTier ? ' • Tầng 10^100' : ''})`;
+        qSubEl.textContent = qAtCap
+          ? `Tụ +${fmt(qiGenRateBonus())}/s • Đạt trần cảnh giới (Mốc 10,000 mở tầng 10^100)`
+          : `Tụ cơ bản +${fmt(qiGenRateBonus())}/s • ${qLvCur >= SYSTEM_CAPS.qiGenBasic ? 'Siêu tầng tốn từ 1.00e100 Đá/cấp' : 'Đạt Lv.10,000 mở tầng 1.00e100 Đá'}`;
+        qBtnEl.textContent = qAtCap ? 'Trần Cảnh Giới' : fmt(qCostCur);
+        qBtnEl.disabled = qAtCap || save.gold < qCostCur;
+        if (qBtn10El) qBtn10El.disabled = qAtCap || save.gold < qCostCur;
       }
 
       const rbCard = document.getElementById('rebirthCard');
       if (rbCard) rbCard.style.display = 'flex';
       const bLv = save.boundlessCultLevel || 0;
+      const bCap = getRealmCap('boundless');
+      const bAtCap = bLv >= bCap;
       const bPts = save.rebirthPoints || 0;
       const bEl = document.getElementById('cultBoundlessTitle');
       if (bEl) {
-        bEl.textContent = `Vô Phẩm Tu Luyện (Cấp ${bLv})`;
+        bEl.textContent = `Vô Phẩm Tu Luyện (Cấp ${bLv}/${bCap})`;
         document.getElementById('cultBoundlessSub').textContent = `Điểm Tái Sinh: ${bPts} • ×${boundlessCultMult().toFixed(2)} DMG/Khí/XP`;
         const bBtn = document.getElementById('actBoundless');
         const bAllBtn = document.getElementById('actBoundlessAll');
-        bBtn.textContent = bPts > 0 ? `Nâng (${bPts})` : '0 Điểm';
-        bBtn.disabled = bPts <= 0;
+        bBtn.textContent = bAtCap ? 'Trần' : (bPts > 0 ? `Nâng (${bPts})` : '0 Điểm');
+        bBtn.disabled = bAtCap || bPts <= 0;
         if (bAllBtn) {
           bAllBtn.textContent = bPts > 1 ? `Hết (${bPts})` : 'Hết';
-          bAllBtn.disabled = bPts <= 0;
+          bAllBtn.disabled = bAtCap || bPts <= 0;
         }
       }
       const wCycle = (save.rebirthCount || 0) % 100;
@@ -9482,19 +10226,22 @@
         }
         const cards = Array.from(sec.querySelectorAll('.card'));
         if (alchemyTab === 'items') {
+          const iCap = getRealmCap('item');
           for (const card of cards) {
             const it = ITEM_DEFS.find((x) => x.id === card.dataset.iid);
             if (!it) continue;
             const lv = (save.items && save.items[it.id]) || 0;
+            const atCap = lv >= iCap;
             const stars = unitEvoStars(lv);
-            const cost = it.baseCost * Math.pow(1.45, lv);
+            const cost = it.baseCost * 5 * Math.pow(1.65, lv);
             card.className = 'card';
-            card.querySelector('.card-title').textContent = `${it.name} (Lv.${lv}${stars > 0 ? ` ★${stars}` : ''})`;
+            card.querySelector('.card-title').textContent = `${it.name} (Lv.${lv}/${iCap}${stars > 0 ? ` ★${stars}` : ''})`;
             const b = card.querySelector('button');
-            b.textContent = fmt(cost);
-            b.disabled = save.gold < cost;
+            b.textContent = atCap ? 'Trần Cảnh Giới' : fmt(cost);
+            b.disabled = atCap || save.gold < cost;
           }
         } else if (alchemyTab === 'pets') {
+          const pCap = getRealmCap('pet');
           const spSub = sec.querySelector('#spinEventSub');
           const spBtn = sec.querySelector('#btnSpinPet');
           const spBtn10 = sec.querySelector('#btnSpinPet10');
@@ -9509,25 +10256,28 @@
             const p = PET_DEFS.find((x) => x.id === card.dataset.petid);
             if (!p) continue;
             const lv = (save.pets && save.pets[p.id]) || 0;
+            const atCap = lv >= pCap;
             const stars = unitEvoStars(lv);
-            const cost = p.baseCost * Math.pow(1.48, lv);
+            const cost = p.baseCost * 5 * Math.pow(1.68, lv);
             card.className = 'card';
-            card.querySelector('.card-title').textContent = `${p.name} (Lv.${lv}${stars > 0 ? ` ★${stars}` : ''})`;
+            card.querySelector('.card-title').textContent = `${p.name} (Lv.${lv}/${pCap}${stars > 0 ? ` ★${stars}` : ''})`;
             const b = card.querySelector('button');
-            b.textContent = lv === 0 ? `Mở (${fmt(cost)})` : fmt(cost);
-            b.disabled = save.gold < cost;
+            b.textContent = atCap ? 'Trần Cảnh Giới' : (lv === 0 ? `Mở (${fmt(cost)})` : fmt(cost));
+            b.disabled = atCap || save.gold < cost;
           }
         } else if (alchemyTab === 'relics') {
+          const rCap = getRealmCap('relic');
           for (const card of cards) {
             const r = RELIC_DEFS.find((x) => x.key === card.dataset.rkey);
             if (!r) continue;
             const lv = save.relics[r.key] || 0;
+            const atCap = lv >= rCap;
             const cost = relicCost(r, lv);
             card.className = 'card' + (unlocked ? '' : ' locked-card');
-            card.querySelector('.card-title').textContent = `${r.name} (Lv.${lv})`;
+            card.querySelector('.card-title').textContent = `${r.name} (Lv.${lv}/${rCap})`;
             const b = card.querySelector('button');
-            b.textContent = unlocked ? `${cost} Ngọc` : `Lv.${reqLv}`;
-            b.disabled = !unlocked || save.jade < cost;
+            b.textContent = !unlocked ? `Lv.${reqLv}` : atCap ? 'Trần Cảnh Giới' : `${fmt(cost)} Ngọc`;
+            b.disabled = !unlocked || atCap || save.jade < cost;
           }
         } else {
           for (const card of cards) {
@@ -9717,6 +10467,13 @@
     if (cntCult) cntCult.style.display = (canBt || canTower) ? 'inline-block' : 'none';
 
     const canAlch = RELIC_DEFS.some((r) => save.level >= r.unlockLv && save.jade >= relicCost(r, save.relics[r.key] || 0));
+    const readyAchCount = ACHIEVEMENT_DEFS.filter((a) => !(save.achievements && save.achievements[a.id]) && getAchievementProgress(a) >= a.target).length;
+    const cntCodex = document.getElementById('cntCodex');
+    if (cntCodex) {
+      cntCodex.textContent = readyAchCount > 0 ? `+${readyAchCount}` : `${ACHIEVEMENT_DEFS.length}`;
+      cntCodex.style.background = readyAchCount > 0 ? '#15803d' : '#14532d';
+      cntCodex.style.color = readyAchCount > 0 ? '#fef08a' : '#86efac';
+    }
     const cntAlch = document.getElementById('cntAlch');
     if (cntAlch) cntAlch.style.display = canAlch ? 'inline-block' : 'none';
 
@@ -9823,8 +10580,10 @@
 
   document.getElementById('btnQuickUpAll').onclick = () => {
     let bought = 0;
+    const hCap = getRealmCap('hero');
     for (const u of HEROES) {
       const lv = save.heroes[u.id] || 0;
+      if (lv >= hCap) continue;
       const cost = heroCostSingle(u, lv);
       if (save.gold >= cost) {
         save.gold -= cost;
@@ -9900,7 +10659,7 @@
   const modal = document.getElementById('settingsModal');
   document.getElementById('btnSettings').onclick = () => {
     const vt = document.getElementById('verTag');
-    if (vt) vt.textContent = 'v9.1 • Sửa Lỗi Hiển Thị & Đại Cập Nhật (1MB)';
+    if (vt) vt.textContent = 'v9.4 • Hệ Thống Thành Tựu Đại Đạo Mới, Thăng Bậc & Huy Hiệu Thành Tựu';
     modal.classList.add('open');
   };
   document.getElementById('btnCloseModal').onclick = () => modal.classList.remove('open');
@@ -9948,7 +10707,7 @@
 
   if (window.__TU_TIEN_BOOTED__) {
     document.getElementById('btnRevertUpdate').style.display = 'block';
-    document.getElementById('verTag').textContent = 'v9.1 • Sửa Lỗi Hiển Thị & Đại Cập Nhật (1MB)';
+    document.getElementById('verTag').textContent = 'v9.4 • Hệ Thống Thành Tựu Đại Đạo Mới, Thăng Bậc & Huy Hiệu Thành Tựu';
   }
 
   let bgmAudio = null;
